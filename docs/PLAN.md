@@ -23,12 +23,12 @@ Done when: I can upload my resume and see its text.
 - Validate the reply with zod, retry once on bad JSON, clear errors
 - Rate limit with express-rate-limit (max 10 matches per user per day)
 - Match page: paste a job description + title + company, loading state, score ring,
-  skill chips (green = matched, amber = missing), tips. Save the result as an Application.
+  skill chips (green = matched, amber = missing), tips. Save the result as an Application with status "Saved".
 Done when: pasting a job description shows a real AI match result.
 
 ## Phase 5 — Application tracker
 - Applications CRUD API
-- Kanban board (Applied / Interview / Offer / Rejected) with @dnd-kit, dragging updates the status
+- Kanban board (Saved / Applied / Interview / Offer / Rejected) with @dnd-kit, dragging updates the status
 - Detail popup with notes and dates
 Done when: I can drag applications between columns and it is saved.
 
@@ -53,7 +53,7 @@ Done when: tests pass locally and on GitHub.
 - README with screenshots, live link, features, tech stack, architecture diagram, setup steps
 
 ## Allowed packages
-server: express, cors, dotenv, nodemon (dev), prisma (dev), @prisma/client, bcryptjs,
+server: express, cors, dotenv, nodemon (dev), prisma (dev), @prisma/client, @prisma/adapter-pg (installs pg itself), bcryptjs,
 jsonwebtoken, multer, pdf-parse, zod, @google/genai, express-rate-limit, groq-sdk,
 jest (dev), supertest (dev)
 client: react-router-dom, axios, tailwindcss, @tailwindcss/vite, @dnd-kit/core,
