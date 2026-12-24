@@ -1,0 +1,8 @@
+# Installed packages (recreate with "npm install")
+node_modules
+
+# Secrets and local settings
+.env
+
+# Build output
+dist
