@@ -1,49 +1,26 @@
-import { useEffect, useState } from 'react'
-
-const badgeStyles = {
-  checking: { text: 'Checking server...', className: 'bg-gray-100 text-gray-700' },
-  connected: { text: 'Server connected', className: 'bg-green-100 text-green-800' },
-  offline: { text: 'Server offline', className: 'bg-red-100 text-red-800' },
-}
-
-// Ask the server if it is running. Returns 'connected' or 'offline'.
-async function getServerStatus() {
-  try {
-    const response = await fetch('/api/health')
-    return response.ok ? 'connected' : 'offline'
-  } catch {
-    return 'offline'
-  }
-}
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { ProtectedRoute } from './components/ProtectedRoute.jsx'
+import { AuthProvider } from './context/AuthProvider.jsx'
+import { DashboardPage } from './pages/DashboardPage.jsx'
+import { LandingPage } from './pages/LandingPage.jsx'
+import { LoginPage } from './pages/LoginPage.jsx'
+import { RegisterPage } from './pages/RegisterPage.jsx'
 
 function App() {
-  const [serverStatus, setServerStatus] = useState('checking')
-
-  // The empty [] means: run this once, when the page loads
-  useEffect(() => {
-    async function checkServer() {
-      const status = await getServerStatus()
-      setServerStatus(status)
-    }
-
-    checkServer()
-  }, [])
-
-  const badge = badgeStyles[serverStatus]
-
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-50 px-4 text-center">
-      <h1 className="text-5xl font-bold text-slate-900">JobPilot</h1>
-      <p className="text-lg text-slate-600">
-        Your AI job-hunt copilot — coming soon
-      </p>
-      <span
-        role="status"
-        className={`rounded-full px-4 py-1 text-sm font-medium ${badge.className}`}
-      >
-        {badge.text}
-      </span>
-    </main>
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route element={<ProtectedRoute />}>
+            <Route path="/dashboard" element={<DashboardPage />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
   )
 }
 
