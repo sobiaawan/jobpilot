@@ -1,7 +1,7 @@
 import { prisma } from "../db.js";
 import { UserError } from "./userError.js";
 
-export const MAX_MATCHES = 10;
+const MAX_MATCHES = 10;
 const HOUR_MS = 60 * 60 * 1000;
 const WINDOW_MS = 24 * HOUR_MS;
 
