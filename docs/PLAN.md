@@ -2,6 +2,39 @@
 JobPilot: users upload their resume, paste a job description, get an AI match score
 with matched/missing skills and tips, and track applications on a kanban board.
 
+## Quality standard (every phase)
+A senior developer should be impressed. JobPilot must never look like a tutorial project or a
+generic template. A phase is only done when it meets this list.
+
+**Design**
+- One design on every page: colors, fonts and spacing are set in one place, and pages share the
+  same buttons, fields, messages and layout
+- Every screen has a designed loading, empty, error and success state
+- Words are clear and helpful: say what happened and what to do next
+
+**For everyone**
+- Works from a 360 px phone to a laptop, with no sideways scrolling and easy-to-tap buttons (44 px)
+- Works with only a keyboard: logical order, a clear focus outline, no traps
+- Text is easy to read (WCAG AA contrast), color is never the only clue, and "reduce motion" is
+  respected
+
+**Code**
+- Small files with one job, clear names, no copied code, no unused code
+- Every input is checked on the server, and secrets never reach the browser
+- Important rules have automated tests
+- No errors or warnings in the browser console
+
+**Before a phase is done**
+- Lint, build and tests pass
+- Tried in Chrome at phone and laptop size, with only the keyboard, and in every state above
+
+## Design: "Highlighted resume"
+JobPilot looks like a resume that someone has gone through with a highlighter. The highlighter
+always means one thing: proof. It is never decoration.
+- Colors: white page, dark blue ink for text and buttons, green highlighter for proof, amber for
+  gaps, red only for errors
+- Fonts: a book-style font for lines from the resume, a clean one for everything else
+
 ## Phase 1 — Setup ✅ DONE
 
 ## Phase 2 — Database + Auth
@@ -18,13 +51,20 @@ Done when: I can register, log in, and see a protected dashboard.
 Done when: I can upload my resume and see its text.
 
 ## Phase 4 — AI job matcher
-- Gemini API (free tier) using the official Google Gen AI SDK. GEMINI_API_KEY is in server/.env
-- Prompt asks for JSON: score, matched_skills, missing_skills, tips
-- Validate the reply with zod, retry once on bad JSON, clear errors
-- Rate limit with express-rate-limit (max 10 matches per user per day)
-- Match page: paste a job description + title + company, loading state, score ring,
-  skill chips (green = matched, amber = missing), tips. Save the result as an Application with status "Saved".
-Done when: pasting a job description shows a real AI match result.
+- Gemini API (free tier) using the official Google Gen AI SDK. GEMINI_API_KEY is in server/.env and
+  is only used in server/src/lib/gemini.js. It never reaches the browser.
+- Name, emails, phone numbers and links are removed before anything is sent to Google
+- The AI lists what the job asks for and copies the resume line that proves each skill. The server
+  checks that the line is really in the resume. A skill without proof counts as missing.
+- The server calculates the score with fixed criteria: must-have skills 50, experience 30,
+  nice-to-have skills 10, education and certificates 10. The user sees the points and a short reason.
+- 3 to 5 tips, each about something this job asks for and what to change in this resume
+- Validate the reply with zod, retry once on a bad answer, clear message for every failure
+- Limit: 10 matches per user in any 24 hours, counted in the database so a restart can't reset it
+- Match page: paste a job description + title + company, loading state, score with its reason, then
+  "The job asks for" next to "Your resume says". Save the result as an Application with status "Saved".
+- Automated tests with a pretend Gemini: daily limit, contact details, AI answer check, error messages
+Done when: pasting a job description shows a real AI match result with proof, and the tests pass.
 
 ## Phase 5 — Application tracker
 - Applications CRUD API
@@ -34,28 +74,40 @@ Done when: I can drag applications between columns and it is saved.
 
 ## Phase 6 — Dashboard
 - Stats API: total applied, interviews, offers, average match score, response rate
-- Stat cards + one chart with recharts
+- The numbers in one clear sentence, then the applications in one chart with recharts, where each
+  highlighter stroke is as long as the match score
 Done when: the dashboard shows my real numbers.
 
-## Phase 7 — Polish
-- Mobile responsive, empty states, loading skeletons, error messages
+## Phase 7 — Demo mode + backup AI
 - "Try demo" mode that shows a saved example result without calling the AI
 - Groq as a backup AI provider if Gemini returns a 429 error
-Done when: it looks professional on phone and laptop.
+Done when: the demo works without using the AI, and a match still works when Gemini is at its limit.
 
 ## Phase 8 — Tests + CI
-- Jest + Supertest for the auth and match routes (fake the AI reply in tests)
+- Jest + Supertest for the auth routes. The match routes already have tests from Phase 4.
 - GitHub Actions workflow that runs the tests on every push
 Done when: tests pass locally and on GitHub.
 
-## Phase 9 — Deploy + README (I will create the accounts myself)
+## Phase 9 — Final polish
+- Check every page against the Quality standard
+- Test the speed, and replace the template tab icon
+- Finish everything in "Before we deploy"
+- README with screenshots, features, tech stack, architecture diagram, setup steps
+Done when: every page meets the Quality standard, and the README is ready to show.
+
+## Phase 10 — Deploy (I will create the accounts myself)
 - Help me deploy: frontend on Vercel, backend on Render, database on Neon
-- README with screenshots, live link, features, tech stack, architecture diagram, setup steps
+- Add the live link to the README
+Done when: the live link works.
 
 ## Before we deploy
 - [ ] Limit login attempts with express-rate-limit, so nobody can keep guessing passwords
 - [ ] Handle Neon's wake-up delay better: the free database sleeps when idle, so the first
   request can fail. Retry the connection and show a friendly message while it wakes up.
+- [ ] Move the login token from localStorage to an httpOnly cookie, which page scripts can't read.
+  Include protection against other websites sending requests in the user's name.
+- [ ] Switch Gemini to the paid plan before other people use the app. Google's free plan says not to
+  send personal information, and requires the paid plan for users in the EU/EEA, UK or Switzerland.
 
 ## Allowed packages
 server: express, cors, dotenv, nodemon (dev), prisma (dev), @prisma/client, @prisma/adapter-pg (installs pg itself), bcryptjs,

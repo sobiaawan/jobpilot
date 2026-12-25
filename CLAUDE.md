@@ -16,6 +16,7 @@ JobPilot is an AI job-hunt web app (portfolio project).
 - After each finished step, test it, then make a git commit with a clear message.
 - If something fails, debug and fix it yourself before moving on.
 - Stop any server you started when you finish testing.
+- Follow the Quality standard in `docs/PLAN.md` in every phase.
 
 ## Code rules
 
