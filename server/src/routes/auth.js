@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../db.js";
+import { parseBody } from "../lib/parseBody.js";
 import { createToken } from "../lib/token.js";
 import { requireAuth } from "../middleware/requireAuth.js";
 
@@ -36,15 +37,6 @@ const loginSchema = z.object({
   password: z.string("Password is required").min(1, "Password is required"),
 });
 
-// Check the request body. Sends a 400 error and returns null if it is not valid.
-function parseBody(schema, req, res) {
-  const result = schema.safeParse(req.body ?? {});
-  if (result.success) return result.data;
-
-  res.status(400).json({ error: result.error.issues[0].message });
-  return null;
-}
-
 // Choose what is safe to send. The password hash must never leave the server.
 function createAuthResponse(user) {
   return {
@@ -54,10 +46,7 @@ function createAuthResponse(user) {
 }
 
 async function register(req, res) {
-  const input = parseBody(registerSchema, req, res);
-  if (!input) return;
-
-  const { name, email, password } = input;
+  const { name, email, password } = parseBody(registerSchema, req.body);
   const passwordHash = await bcrypt.hash(password, HASH_ROUNDS);
 
   try {
@@ -72,12 +61,10 @@ async function register(req, res) {
 }
 
 async function login(req, res) {
-  const input = parseBody(loginSchema, req, res);
-  if (!input) return;
+  const { email, password } = parseBody(loginSchema, req.body);
 
-  const user = await prisma.user.findUnique({ where: { email: input.email } });
-  const isCorrect =
-    user && (await bcrypt.compare(input.password, user.passwordHash));
+  const user = await prisma.user.findUnique({ where: { email } });
+  const isCorrect = user && (await bcrypt.compare(password, user.passwordHash));
 
   // Same message for both cases, so nobody can find out which emails exist
   if (!isCorrect) {
