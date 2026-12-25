@@ -1,0 +1,207 @@
+import { beforeEach, describe, expect, jest, test } from "@jest/globals";
+import { matchResume } from "../src/lib/matchResume.js";
+import { pretendGemini, sentRequests } from "./pretendGemini.js";
+import { changeSkills, goodAnswer, job, jobDescription, resumeText } from "./samples.js";
+
+const match = (changes) => matchResume({ ...job, resumeText, ...changes });
+const getNames = (skills) => skills.map(({ name }) => name);
+
+beforeEach(() => {
+  pretendGemini.reset();
+  jest.spyOn(console, "warn").mockImplementation(() => {});
+});
+
+describe("a good answer", () => {
+  test("becomes a score, skills with proof, and tips", async () => {
+    pretendGemini.answers(goodAnswer);
+
+    expect(await match()).toEqual({
+      matchScore: 68,
+      scoreReason:
+        "You prove 3 of the 4 must-have skills. The main gaps are experience, Docker and TypeScript.",
+      scoreBreakdown: expect.any(Array),
+      matchedSkills: [
+        {
+          name: "React",
+          importance: "must_have",
+          resumeLine: "Built a React dashboard used by 200 students",
+        },
+        { name: "JavaScript", importance: "must_have", resumeLine: "JS, HTML, CSS, Git" },
+        {
+          name: "REST APIs",
+          importance: "must_have",
+          resumeLine: "Wrote a REST API in Node.js with 12 routes for courses and grades",
+        },
+        {
+          name: "Figma",
+          importance: "nice_to_have",
+          resumeLine: "Turned 14 Figma screens into HTML and CSS pages",
+        },
+      ],
+      missingSkills: [
+        { name: "Docker", importance: "must_have" },
+        { name: "TypeScript", importance: "nice_to_have" },
+      ],
+      tips: [
+        { requirement: "Docker", advice: "Show more Docker.", resumeLine: null },
+        { requirement: "TypeScript", advice: "Show more TypeScript.", resumeLine: null },
+        {
+          requirement: "React",
+          advice: "Show more React.",
+          resumeLine: "Built a React dashboard used by 200 students",
+        },
+      ],
+    });
+    expect(sentRequests).toHaveLength(1);
+  });
+
+  test("is asked for without personal details, and Google is told not to store it", async () => {
+    pretendGemini.answers(goodAnswer);
+    await match();
+
+    const [request] = sentRequests;
+    expect(request.store).toBe(false);
+    expect(request.input).toContain("Built a React dashboard used by 200 students");
+    expect(request.input).toContain("2 years of experience with React and modern JavaScript");
+    expect(request.input).not.toMatch(/sam|sample|@|555|github\.com/i);
+  });
+});
+
+describe("proof from the resume", () => {
+  test("shows the full line, even if the AI copied a part with other capitals and spaces", async () => {
+    pretendGemini.answers(changeSkills({ React: { resume_line: "built a REACT  dashboard" } }));
+
+    const { matchedSkills } = await match();
+    expect(matchedSkills[0].resumeLine).toBe("Built a React dashboard used by 200 students");
+    expect(sentRequests).toHaveLength(1);
+  });
+
+  test("an invented line never counts", async () => {
+    const answer = changeSkills({ Docker: { resume_line: "Ran 40 Docker containers at Contoso" } });
+    pretendGemini.answers(answer);
+    pretendGemini.answers(answer);
+
+    const { matchedSkills, missingSkills } = await match();
+    expect(getNames(matchedSkills)).not.toContain("Docker");
+    expect(getNames(missingSkills)).toContain("Docker");
+  });
+
+  test("a skill in the resume is found even if the AI says it is missing", async () => {
+    pretendGemini.answers(changeSkills({ JavaScript: { resume_line: "" } }));
+
+    const { matchedSkills } = await match();
+    expect(matchedSkills).toContainEqual({
+      name: "JavaScript",
+      importance: "must_have",
+      resumeLine: "JS, HTML, CSS, Git",
+    });
+    expect(sentRequests).toHaveLength(1);
+  });
+
+  test("a skill that the AI lists under two names counts once", async () => {
+    const [, javaScript] = goodAnswer.requirements;
+    const requirements = [...goodAnswer.requirements, { ...javaScript, skill: "JS" }];
+    pretendGemini.answers({ ...goodAnswer, requirements });
+
+    const { matchedSkills } = await match();
+    expect(getNames(matchedSkills)).toEqual(["React", "JavaScript", "REST APIs", "Figma"]);
+  });
+
+  test("a skill that the job doesn't ask for is left out", async () => {
+    const invented = {
+      skill: "Kubernetes",
+      importance: "must_have",
+      job_phrase: "5 years of Kubernetes",
+      resume_line: "",
+    };
+    const answer = { ...goodAnswer, requirements: [...goodAnswer.requirements, invented] };
+    pretendGemini.answers(answer);
+    pretendGemini.answers(answer);
+
+    const { missingSkills } = await match();
+    expect(getNames(missingSkills)).toEqual(["Docker", "TypeScript"]);
+  });
+});
+
+describe("tips", () => {
+  const inventedTip = {
+    asks_for: "Kubernetes",
+    job_phrase: "5 years of Kubernetes",
+    resume_line: "",
+    advice: "Learn Kubernetes.",
+  };
+
+  test("a tip that doesn't fit the job is left out", async () => {
+    pretendGemini.answers({ ...goodAnswer, tips: [inventedTip, ...goodAnswer.tips] });
+
+    const { tips } = await match();
+    expect(tips.map(({ requirement }) => requirement)).toEqual(["Docker", "TypeScript", "React"]);
+    expect(sentRequests).toHaveLength(1);
+  });
+
+  test("a tip about an invented resume line is left out", async () => {
+    const tip = { ...goodAnswer.tips[2], resume_line: "Led a React team of 12 people" };
+    pretendGemini.answers({ ...goodAnswer, tips: [tip, ...goodAnswer.tips] });
+
+    const { tips } = await match();
+    expect(tips).toHaveLength(3);
+  });
+
+  test("the AI is asked again if fewer than three good tips are left", async () => {
+    pretendGemini.answers({ ...goodAnswer, tips: [inventedTip, ...goodAnswer.tips.slice(1)] });
+    pretendGemini.answers(goodAnswer);
+
+    const { tips } = await match();
+    expect(tips).toHaveLength(3);
+    expect(sentRequests).toHaveLength(2);
+  });
+
+  test("there are never more than five", async () => {
+    pretendGemini.answers({ ...goodAnswer, tips: [...goodAnswer.tips, ...goodAnswer.tips] });
+    expect((await match()).tips).toHaveLength(5);
+  });
+});
+
+describe("the one retry", () => {
+  const badAnswer = changeSkills({ Docker: { resume_line: "Ran 40 Docker containers" } });
+
+  test("tells the AI what was wrong, and uses the better answer", async () => {
+    pretendGemini.answers(badAnswer);
+    pretendGemini.answers(goodAnswer);
+
+    expect((await match()).matchScore).toBe(68);
+    expect(sentRequests).toHaveLength(2);
+    expect(sentRequests[1].input).toContain('The resume has no line "Ran 40 Docker containers"');
+  });
+
+  test.each([
+    ["is not JSON", () => pretendGemini.answersWithText("Sure! Here is the result:")],
+    ["has the wrong shape", () => pretendGemini.answers({ score: 100 })],
+    ["stops in the middle", () => pretendGemini.answersWithText('{"requirements":[', "incomplete")],
+  ])("helps when the first answer %s", async (name, answerBadly) => {
+    answerBadly();
+    pretendGemini.answers(goodAnswer);
+
+    expect((await match()).matchScore).toBe(68);
+    expect(sentRequests[1].input).toContain("The answer has the wrong shape");
+  });
+
+  test.each([
+    ["fails", () => pretendGemini.sendsError(503, "service_unavailable")],
+    ["has the wrong shape", () => pretendGemini.answers({ score: 100 })],
+  ])("the first answer is used if the second one %s", async (name, answerBadly) => {
+    pretendGemini.answers(badAnswer);
+    answerBadly();
+
+    expect((await match()).matchScore).toBe(68);
+  });
+});
+
+test("a text that is not a job post is refused without a second request", async () => {
+  pretendGemini.answers({ ...goodAnswer, requirements: [], tips: [] });
+
+  await expect(match({ jobDescription: `A poem. ${jobDescription}` })).rejects.toMatchObject({
+    problem: "notAJob",
+  });
+  expect(sentRequests).toHaveLength(1);
+});
