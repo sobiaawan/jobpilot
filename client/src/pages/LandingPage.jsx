@@ -1,63 +1,85 @@
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { ButtonLink } from '../components/Button.jsx'
+import { PageIntro } from '../components/PageIntro.jsx'
+import { ServerStatus } from '../components/ServerStatus.jsx'
+import { SkillList } from '../components/SkillList.jsx'
+import { useAuth } from '../context/AuthContext.js'
 
-const badgeStyles = {
-  checking: { text: 'Checking server...', className: 'bg-gray-100 text-gray-700' },
-  connected: { text: 'Server connected', className: 'bg-green-100 text-green-800' },
-  offline: { text: 'Server offline', className: 'bg-red-100 text-red-800' },
-}
+const exampleSkills = [
+  { name: 'React', resumeLine: 'Built a React dashboard used by 200 students' },
+  {
+    name: 'REST APIs',
+    resumeLine: 'Wrote a REST API in Node.js with 12 routes for courses and grades',
+  },
+  {
+    name: 'Responsive design',
+    resumeLine: 'Rebuilt the course list as a responsive page for phones and tablets',
+  },
+  { name: 'Docker' },
+]
 
-// Ask the server if it is running. Returns 'connected' or 'offline'.
-async function getServerStatus() {
-  try {
-    const response = await fetch('/api/health')
-    return response.ok ? 'connected' : 'offline'
-  } catch {
-    return 'offline'
-  }
-}
+const facts = [
+  {
+    title: 'Proof for every skill',
+    text: "Each highlighted line is in your resume, word for word. If JobPilot can't find one, the skill doesn't count.",
+  },
+  {
+    title: 'A score you can check',
+    text: '100 points with fixed rules: 50 for must-have skills, 30 for experience, 10 for nice-to-have skills and 10 for education.',
+  },
+  {
+    title: 'Tips for this one job',
+    text: "3 to 5 changes to your resume for the job you pasted. JobPilot never tells you to claim a skill you don't have.",
+  },
+  {
+    title: 'Less personal data for the AI',
+    text: 'JobPilot removes your name, email, phone number and links before Google Gemini compares your resume with the job.',
+  },
+]
 
 export function LandingPage() {
-  const [serverStatus, setServerStatus] = useState('checking')
-
-  // The empty [] means: run this once, when the page loads
-  useEffect(() => {
-    async function checkServer() {
-      const status = await getServerStatus()
-      setServerStatus(status)
-    }
-
-    checkServer()
-  }, [])
-
-  const badge = badgeStyles[serverStatus]
+  const { user } = useAuth()
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-50 px-4 text-center">
-      <h1 className="text-5xl font-bold text-slate-900">JobPilot</h1>
-      <p className="text-lg text-slate-600">
-        Your AI job-hunt copilot — coming soon
-      </p>
-      <div className="flex gap-3">
-        <Link
-          to="/login"
-          className="rounded-lg bg-blue-600 px-5 py-2 font-medium text-white hover:bg-blue-700"
-        >
-          Log in
-        </Link>
-        <Link
-          to="/register"
-          className="rounded-lg border border-slate-300 bg-white px-5 py-2 font-medium text-slate-700 hover:bg-slate-100"
-        >
-          Register
-        </Link>
-      </div>
-      <span
-        role="status"
-        className={`rounded-full px-4 py-1 text-sm font-medium ${badge.className}`}
+    <>
+      <PageIntro
+        title="Does your resume prove what the job asks for?"
+        tabTitle="Check your resume against a job"
       >
-        {badge.text}
-      </span>
-    </main>
+        Paste a job post. For every skill it asks for, JobPilot shows the line in your resume that
+        proves it, or that nothing does yet.
+      </PageIntro>
+      <div className="mt-8">
+        {user ? (
+          <ButtonLink to="/dashboard">Go to your dashboard</ButtonLink>
+        ) : (
+          <ButtonLink to="/register">Create your account</ButtonLink>
+        )}
+      </div>
+
+      <section aria-labelledby="example" className="mt-16">
+        <h2 id="example" className="mb-6 text-section">
+          An example
+        </h2>
+        <SkillList skills={exampleSkills} />
+      </section>
+
+      <section aria-labelledby="facts" className="mt-20">
+        <h2 id="facts" className="mb-6 text-section">
+          What you get for each job
+        </h2>
+        <dl className="divide-y divide-line border-t-2 border-ink">
+          {facts.map(({ title, text }) => (
+            <div key={title} className="split py-5.5">
+              <dt className="font-semibold md:pr-6">{title}</dt>
+              <dd className="max-w-[38em] text-pretty">{text}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <footer className="mt-20 border-t border-line pt-6">
+        <ServerStatus />
+      </footer>
+    </>
   )
 }

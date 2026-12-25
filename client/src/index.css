@@ -1,1 +1,131 @@
 @import "tailwindcss";
+
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("./assets/fonts/schibsted-grotesk.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Literata";
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("./assets/fonts/literata.woff2") format("woff2");
+}
+
+/* The design of the whole app. The defaults are switched off, so every page
+   can only use these colors and text sizes. */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-ink: #16245a; /* text, buttons and strong lines */
+  --color-muted: #53608c; /* text that matters less */
+  --color-line: #d5dbee; /* thin lines between rows */
+  --color-field: #7a86ae; /* borders of fields */
+  --color-pale: #e4e9f6; /* disabled buttons and loading outlines */
+  --color-locked: #f3f5fb; /* fields you can't change right now */
+  --color-focus: #2f46a8; /* keyboard focus, and links under the mouse */
+  --color-proof: #c4f268; /* the highlighter. It always means proof, never decoration */
+  --color-gap: #d07a00; /* dotted line: nothing in the resume yet */
+  --color-gap-text: #8f5200;
+  --color-error: #b3221c;
+
+  --font-sans: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-resume: "Literata", Georgia, serif; /* only for lines from the resume */
+
+  --text-*: initial;
+  --text-small: 1rem;
+  --text-small--line-height: 1.45;
+  --text-body: 1.125rem;
+  --text-body--line-height: 1.5;
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.5;
+  --text-section: 2rem;
+  --text-section--line-height: 1.15;
+  --text-section--letter-spacing: -0.025em;
+  --text-section--font-weight: 700;
+  --text-title: clamp(2.25rem, 1.5rem + 3.2vw, 3.5rem);
+  --text-title--line-height: 1.07;
+  --text-title--letter-spacing: -0.035em;
+  --text-title--font-weight: 700;
+  --text-score: clamp(9rem, 17vw, 13.5rem);
+  --text-score--line-height: 0.76;
+  --text-score--letter-spacing: -0.065em;
+  --text-score--font-weight: 800;
+
+  --animate-draw-line: draw-line 700ms ease-out backwards;
+  --animate-draw-stroke: draw-stroke 700ms ease-out backwards;
+  --animate-breathe: breathe 1.8s ease-in-out infinite;
+
+  @keyframes draw-line {
+    from {
+      background-size: 0% 88%;
+    }
+  }
+  @keyframes draw-stroke {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+  }
+  @keyframes breathe {
+    50% {
+      opacity: 0.45;
+    }
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-white font-sans text-body text-ink;
+  }
+  button {
+    @apply cursor-pointer disabled:cursor-not-allowed;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+  /* These get the focus from our code, so that the keyboard continues there */
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
+}
+
+/* The width and side margins of every page */
+@utility page {
+  @apply mx-auto max-w-[75rem] px-6 md:px-8;
+}
+
+/* What the job asks for on the left, what the resume says on the right */
+@utility split {
+  @apply grid grid-cols-1 gap-y-1.5 md:grid-cols-[minmax(0,3fr)_minmax(0,7fr)];
+}
+
+/* The main part of a page, with extra information next to it */
+@utility main-and-aside {
+  @apply grid grid-cols-1 items-start gap-x-16 gap-y-12 md:grid-cols-[minmax(0,7fr)_minmax(0,3fr)];
+}
+
+@utility column-title {
+  @apply border-b-2 border-ink pb-3 text-body font-bold;
+}
+
+@utility text-link {
+  @apply font-semibold underline underline-offset-4 hover:text-focus;
+}
+
+/* Text marked with a highlighter. The ends are slanted, also on every wrapped line. */
+@utility proof-mark {
+  padding: 1px 8px 2px;
+  background: linear-gradient(
+      98deg,
+      transparent 3px,
+      var(--color-proof) 4px,
+      var(--color-proof) calc(100% - 4px),
+      transparent calc(100% - 3px)
+    )
+    no-repeat 0 55% / 100% 88%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}

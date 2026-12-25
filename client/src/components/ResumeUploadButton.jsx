@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { Button } from './Button.jsx'
 
 // A button that opens the file picker and passes on the chosen file
 export function ResumeUploadButton({ label, isUploading, onFileChosen }) {
@@ -20,14 +21,9 @@ export function ResumeUploadButton({ label, isUploading, onFileChosen }) {
         onChange={handleChange}
         className="hidden"
       />
-      <button
-        type="button"
-        disabled={isUploading}
-        onClick={() => fileInput.current.click()}
-        className="cursor-pointer rounded-lg bg-blue-600 px-5 py-2 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
-      >
+      <Button disabled={isUploading} onClick={() => fileInput.current.click()}>
         {isUploading ? 'Uploading...' : label}
-      </button>
+      </Button>
     </>
   )
 }

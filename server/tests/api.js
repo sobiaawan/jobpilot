@@ -17,10 +17,17 @@ export async function createLoggedInUser({ usedMatches = 0 } = {}) {
   return { id, token: createToken(id) };
 }
 
-export const checkJob = ({ token }, body = job) =>
-  request(app).post("/api/matches").set("Authorization", `Bearer ${token}`).send(body);
+const logIn = ({ token }) => ["Authorization", `Bearer ${token}`];
 
-export async function getMatchesLeft({ token }) {
-  const reply = await request(app).get("/api/matches/usage").set("Authorization", `Bearer ${token}`);
-  return reply.body.left;
+export const checkJob = (user, body = job) =>
+  request(app).post("/api/matches").set(...logIn(user)).send(body);
+
+export async function getMatchesLeft(user) {
+  const { body } = await request(app).get("/api/matches/usage").set(...logIn(user));
+  return body.usage.left;
+}
+
+export async function getSavedCount(user) {
+  const { body } = await request(app).get("/api/matches/count").set(...logIn(user));
+  return body.savedCount;
 }

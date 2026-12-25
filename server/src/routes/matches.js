@@ -64,7 +64,12 @@ async function createMatch(req, res) {
 }
 
 async function getUsage(req, res) {
-  res.json(await getAiUsage(req.user.id));
+  res.json({ usage: await getAiUsage(req.user.id) });
+}
+
+async function getSavedCount(req, res) {
+  const savedCount = await prisma.application.count({ where: { userId: req.user.id } });
+  res.json({ savedCount });
 }
 
 export const matchesRouter = Router();
@@ -72,3 +77,4 @@ export const matchesRouter = Router();
 matchesRouter.use(requireAuth);
 matchesRouter.post("/", createMatch);
 matchesRouter.get("/usage", getUsage);
+matchesRouter.get("/count", getSavedCount);

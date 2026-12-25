@@ -1,6 +1,5 @@
 import { afterAll, beforeEach, expect, jest, test } from "@jest/globals";
-import { prisma } from "../src/db.js";
-import { checkJob, createLoggedInUser, getMatchesLeft } from "./api.js";
+import { checkJob, createLoggedInUser, getMatchesLeft, getSavedCount } from "./api.js";
 import { pretendGemini, sentRequests } from "./pretendGemini.js";
 import { goodAnswer } from "./samples.js";
 import { deleteTestUsers } from "./testUsers.js";
@@ -39,10 +38,5 @@ test("a try counts if Google did the work, but nothing is saved", async () => {
   const { status } = await checkJob(user);
   expect(status).toBe(422);
 
-  const [matchesLeft, savedCount] = await Promise.all([
-    getMatchesLeft(user),
-    prisma.application.count({ where: { userId: user.id } }),
-  ]);
-  expect(matchesLeft).toBe(9);
-  expect(savedCount).toBe(0);
+  expect(await Promise.all([getMatchesLeft(user), getSavedCount(user)])).toEqual([9, 0]);
 });

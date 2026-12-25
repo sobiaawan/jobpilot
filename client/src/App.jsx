@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from './components/AppLayout.jsx'
 import { ProtectedRoute } from './components/ProtectedRoute.jsx'
+import { PublicLayout } from './components/PublicLayout.jsx'
 import { AuthProvider } from './context/AuthProvider.jsx'
 import { DashboardPage } from './pages/DashboardPage.jsx'
 import { LandingPage } from './pages/LandingPage.jsx'
@@ -13,9 +14,11 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+          </Route>
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
               <Route path="/dashboard" element={<DashboardPage />} />

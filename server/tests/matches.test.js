@@ -3,7 +3,7 @@ import request from "supertest";
 import { app } from "../src/app.js";
 import { prisma } from "../src/db.js";
 import { createToken } from "../src/lib/token.js";
-import { checkJob, createLoggedInUser, getMatchesLeft, job } from "./api.js";
+import { checkJob, createLoggedInUser, getMatchesLeft, getSavedCount, job } from "./api.js";
 import { pretendGemini, sentRequests } from "./pretendGemini.js";
 import { goodAnswer, jobDescription } from "./samples.js";
 import { createTestUser, deleteTestUsers } from "./testUsers.js";
@@ -26,12 +26,14 @@ test("a match is sent to the user, saved, and counted", async () => {
     missingSkills: [{ name: "Docker" }, { name: "TypeScript" }],
   });
 
-  const [saved, matchesLeft] = await Promise.all([
+  const [saved, savedCount, matchesLeft] = await Promise.all([
     prisma.application.findMany({ where: { userId: user.id } }),
+    getSavedCount(user),
     getMatchesLeft(user),
   ]);
   expect(saved).toHaveLength(1);
   expect(saved[0]).toMatchObject({ id: body.match.id, status: "SAVED", jobDescription });
+  expect(savedCount).toBe(1);
   expect(matchesLeft).toBe(9);
 });
 
@@ -39,8 +41,9 @@ test("only logged-in users can use the matcher", async () => {
   const replies = await Promise.all([
     request(app).post("/api/matches").send(job),
     request(app).get("/api/matches/usage"),
+    request(app).get("/api/matches/count"),
   ]);
-  expect(replies.map(({ status }) => status)).toEqual([401, 401]);
+  expect(replies.map(({ status }) => status)).toEqual([401, 401, 401]);
 });
 
 test("a user without a resume is told to add one first", async () => {

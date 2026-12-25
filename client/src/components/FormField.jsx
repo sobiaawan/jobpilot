@@ -1,13 +1,49 @@
-export function FormField({ label, name, ...inputProps }) {
+import { useId } from 'react'
+import { Icon } from './Icon.jsx'
+
+function getFieldStyle({ isLocked, error }) {
+  if (isLocked) return 'border border-line bg-locked text-muted'
+  return error ? 'border-2 border-error' : 'border border-field'
+}
+
+// A label with an input or a textarea. Below it: a hint, or what is wrong.
+export function FormField({
+  as: Field = 'input',
+  label,
+  hint,
+  error,
+  counter,
+  isLocked = false,
+  className = '',
+  ...fieldProps
+}) {
+  const id = useId()
+  const message = error || hint
+
   return (
-    <label className="block text-left text-sm font-medium text-slate-700">
-      {label}
-      <input
-        name={name}
-        required
-        className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900 focus:outline-2 focus:outline-blue-600"
-        {...inputProps}
+    <div>
+      <label htmlFor={id} className="mb-2 block font-semibold">
+        {label}
+      </label>
+      <Field
+        id={id}
+        readOnly={isLocked}
+        aria-invalid={Boolean(error)}
+        aria-describedby={message ? `${id}-message` : undefined}
+        className={`block min-h-13 w-full rounded-md px-4 focus-visible:outline-offset-1 ${getFieldStyle({ isLocked, error })} ${className}`}
+        {...fieldProps}
       />
-    </label>
+      <div className="mt-2 flex flex-wrap justify-between gap-x-6 gap-y-1 text-small text-muted empty:hidden">
+        {error ? (
+          <p id={`${id}-message`} className="flex gap-2 font-semibold text-error">
+            <Icon name="alert" className="size-5.5" />
+            {error}
+          </p>
+        ) : (
+          hint && <p id={`${id}-message`}>{hint}</p>
+        )}
+        {counter && <p>{counter}</p>}
+      </div>
+    </div>
   )
 }
