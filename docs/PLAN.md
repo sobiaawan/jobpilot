@@ -11,6 +11,7 @@ generic template. A phase is only done when it meets this list.
   same buttons, fields, messages and layout
 - Every screen has a designed loading, empty, error and success state
 - Words are clear and helpful: say what happened and what to do next
+- On phones, main buttons are as wide as the page
 
 **For everyone**
 - Works from a 360 px phone to a laptop, with no sideways scrolling and easy-to-tap buttons (44 px)
@@ -37,7 +38,7 @@ always means one thing: proof. It is never decoration.
 
 ## Phase 1 — Setup ✅ DONE
 
-## Phase 2 — Database + Auth
+## Phase 2 — Database + Auth ✅ DONE
 - Prisma + PostgreSQL (Neon). DATABASE_URL is in server/.env
 - Models: User, Resume (userId, fileName, text), Application (userId, jobTitle, company,
   jobDescription, matchScore, matchedSkills, missingSkills, tips, status, notes, appliedAt)
@@ -45,24 +46,28 @@ always means one thing: proof. It is never decoration.
 - React: login + register pages, AuthContext, protected routes, empty dashboard page
 Done when: I can register, log in, and see a protected dashboard.
 
-## Phase 3 — Resume upload
+## Phase 3 — Resume upload ✅ DONE
 - Upload a PDF with multer, extract the text with pdf-parse, save it to the DB
 - Resume page: upload, preview the extracted text, replace
 Done when: I can upload my resume and see its text.
 
-## Phase 4 — AI job matcher
+## Phase 4 — AI job matcher ✅ DONE
 - Gemini API (free tier) using the official Google Gen AI SDK. GEMINI_API_KEY is in server/.env and
   is only used in server/src/lib/gemini.js. It never reaches the browser.
 - Name, emails, phone numbers and links are removed before anything is sent to Google
 - The AI lists what the job asks for and copies the resume line that proves each skill. The server
   checks that the line is really in the resume. A skill without proof counts as missing.
+- Resumes with two columns and bullet points on several lines are read in the right order
+- Different names for the same skill count as a match, such as "JS" and "JavaScript"
 - The server calculates the score with fixed criteria: must-have skills 50, experience 30,
   nice-to-have skills 10, education and certificates 10. The user sees the points and a short reason.
 - 3 to 5 tips, each about something this job asks for and what to change in this resume
 - Validate the reply with zod, retry once on a bad answer, clear message for every failure
-- Limit: 10 matches per user in any 24 hours, counted in the database so a restart can't reset it
+- Limit: 10 matches per user in any 24 hours, counted in the database so a restart can't reset it.
+  The page shows how many are left.
 - Match page: paste a job description + title + company, loading state, score with its reason, then
   "The job asks for" next to "Your resume says". Save the result as an Application with status "Saved".
+- Near the score: a link to the tips, and the note "AI estimate. Check the proof yourself."
 - Automated tests with a pretend Gemini: daily limit, contact details, AI answer check, error messages
 Done when: pasting a job description shows a real AI match result with proof, and the tests pass.
 
