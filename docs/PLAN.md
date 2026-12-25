@@ -52,6 +52,11 @@ Done when: tests pass locally and on GitHub.
 - Help me deploy: frontend on Vercel, backend on Render, database on Neon
 - README with screenshots, live link, features, tech stack, architecture diagram, setup steps
 
+## Before we deploy
+- [ ] Limit login attempts with express-rate-limit, so nobody can keep guessing passwords
+- [ ] Handle Neon's wake-up delay better: the free database sleeps when idle, so the first
+  request can fail. Retry the connection and show a friendly message while it wakes up.
+
 ## Allowed packages
 server: express, cors, dotenv, nodemon (dev), prisma (dev), @prisma/client, @prisma/adapter-pg (installs pg itself), bcryptjs,
 jsonwebtoken, multer, pdf-parse, zod, @google/genai, express-rate-limit, groq-sdk,
