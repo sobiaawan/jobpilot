@@ -7,7 +7,7 @@ export function PageIntro({ title, tabTitle = title, children }) {
 
   return (
     <>
-      <h1 className="max-w-[20em] text-title text-balance wrap-break-word">{title}</h1>
+      <h1 className="max-w-[20em] text-title wrap-break-word">{title}</h1>
       {children && <p className="mt-4 max-w-[36em] text-lead text-balance">{children}</p>}
     </>
   )

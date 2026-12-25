@@ -82,6 +82,10 @@
   body {
     @apply bg-white font-sans text-body text-ink;
   }
+  h1,
+  h2 {
+    @apply text-balance;
+  }
   button {
     @apply cursor-pointer disabled:cursor-not-allowed;
   }
