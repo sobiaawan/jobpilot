@@ -3,6 +3,7 @@ import express from "express";
 import cors from "cors";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { authRouter } from "./routes/auth.js";
+import { resumeRouter } from "./routes/resume.js";
 
 for (const name of ["DATABASE_URL", "JWT_SECRET"]) {
   if (!process.env[name]) {
@@ -25,6 +26,7 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/auth", authRouter);
+app.use("/api/resume", resumeRouter);
 
 // This must come after all the routes
 app.use(errorHandler);
