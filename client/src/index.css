@@ -76,6 +76,9 @@
 }
 
 @layer base {
+  html {
+    @apply motion-safe:scroll-smooth;
+  }
   body {
     @apply bg-white font-sans text-body text-ink;
   }

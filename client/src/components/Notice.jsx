@@ -1,3 +1,4 @@
+import { useScrollIntoView } from '../hooks/useScrollIntoView.js'
 import { Icon } from './Icon.jsx'
 
 const kinds = {
@@ -15,9 +16,14 @@ function splitMessage(message) {
 export function Notice({ kind = 'error', message }) {
   const { icon, role, style, iconStyle } = kinds[kind]
   const [whatHappened, whatToDo] = splitMessage(message)
+  const ref = useScrollIntoView(kind === 'error')
 
   return (
-    <div role={role} className={`flex gap-3.5 rounded-md border-2 px-4.5 py-4 ${style}`}>
+    <div
+      ref={ref}
+      role={role}
+      className={`flex scroll-my-6 gap-3.5 rounded-md border-2 px-4.5 py-4 ${style}`}
+    >
       <Icon name={icon} className={`mt-px size-6 ${iconStyle}`} />
       <p className="min-w-0 text-pretty wrap-break-word">
         <strong className="block font-bold">{whatHappened}</strong>

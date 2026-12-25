@@ -6,6 +6,7 @@ import { AuthProvider } from './context/AuthProvider.jsx'
 import { DashboardPage } from './pages/DashboardPage.jsx'
 import { LandingPage } from './pages/LandingPage.jsx'
 import { LoginPage } from './pages/LoginPage.jsx'
+import { MatchPage } from './pages/MatchPage.jsx'
 import { RegisterPage } from './pages/RegisterPage.jsx'
 import { ResumePage } from './pages/ResumePage.jsx'
 
@@ -22,6 +23,7 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
               <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/match" element={<MatchPage />} />
               <Route path="/resume" element={<ResumePage />} />
             </Route>
           </Route>

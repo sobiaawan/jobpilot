@@ -5,6 +5,7 @@ import { PageContent } from './PageContent.jsx'
 
 const links = [
   { to: '/dashboard', name: 'Dashboard' },
+  { to: '/match', name: 'Match' },
   { to: '/resume', name: 'Resume' },
 ]
 

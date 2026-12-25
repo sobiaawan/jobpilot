@@ -15,6 +15,12 @@ export function useForm({ checks, onSubmit }) {
     formRef.current?.querySelector('[aria-invalid="true"]')?.focus()
   }, [fieldErrors])
 
+  // A disabled button loses the focus. After an error, give it back, so Enter tries again.
+  useEffect(() => {
+    if (!errorMessage || document.activeElement !== document.body) return
+    formRef.current.querySelector('[type="submit"]').focus()
+  }, [errorMessage])
+
   async function handleSubmit(event) {
     event.preventDefault()
     const values = Object.fromEntries(new FormData(event.currentTarget))
