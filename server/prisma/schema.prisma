@@ -15,6 +15,7 @@ model User {
   createdAt    DateTime      @default(now())
   resume       Resume?
   applications Application[]
+  aiRequests   AiRequest[]
 }
 
 // Each user has one resume (userId is unique)
@@ -28,6 +29,16 @@ model Resume {
   updatedAt DateTime @updatedAt
 }
 
+// One row for each AI match a user made. We count these for the daily limit.
+model AiRequest {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
 model Application {
   id             String            @id @default(uuid())
   userId         String
@@ -36,9 +47,11 @@ model Application {
   company        String
   jobDescription String
   matchScore     Int?
-  matchedSkills  String[]
-  missingSkills  String[]
-  tips           String[]
+  scoreReason    String?
+  scoreBreakdown Json              @default("[]") // [{ name, points, maxPoints, reason }]
+  matchedSkills  Json              @default("[]") // [{ name, importance, resumeLine }]
+  missingSkills  Json              @default("[]") // [{ name, importance }]
+  tips           Json              @default("[]") // [{ requirement, advice, resumeLine }]
   status         ApplicationStatus @default(SAVED)
   notes          String?
   appliedAt      DateTime?

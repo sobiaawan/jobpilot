@@ -7,5 +7,9 @@ const adapter = new PrismaPg({
   connectionTimeoutMillis: 15000,
 });
 
-// One shared database client for the whole server
-export const prisma = new PrismaClient({ adapter });
+// One shared database client for the whole server.
+// The free Neon database can be asleep, so give it time to wake up.
+export const prisma = new PrismaClient({
+  adapter,
+  transactionOptions: { maxWait: 15000, timeout: 15000 },
+});
