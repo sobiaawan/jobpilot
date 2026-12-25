@@ -28,7 +28,7 @@ describe("daily AI limit", () => {
     await expect(reserveAiMatch(userId)).resolves.toEqual(expect.any(String));
     await expect(reserveAiMatch(userId)).rejects.toMatchObject({
       status: 429,
-      message: "You have used your 10 AI matches for today. You can try again in about 24 hours.",
+      message: "You have used your 10 checks for today. You can try again in about 24 hours.",
     });
   });
 

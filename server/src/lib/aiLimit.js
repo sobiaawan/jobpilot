@@ -26,7 +26,7 @@ async function readUsage(database, userId) {
 
   // The next match is free when the oldest of these ten is 24 hours old
   const waitMs = recent.at(-1).createdAt.getTime() + WINDOW_MS - Date.now();
-  const message = `You have used your ${MAX_MATCHES} AI matches for today. You can try again in ${describeWait(waitMs)}.`;
+  const message = `You have used your ${MAX_MATCHES} checks for today. You can try again in ${describeWait(waitMs)}.`;
   return { limit: MAX_MATCHES, left, message };
 }
 

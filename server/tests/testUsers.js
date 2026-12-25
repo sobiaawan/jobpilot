@@ -3,12 +3,14 @@ import { prisma } from "../src/db.js";
 
 const createdIds = [];
 
-export async function createTestUser() {
+// "extraData" can hold more fields, such as a resume that is created together with the user
+export async function createTestUser(extraData = {}) {
   const user = await prisma.user.create({
     data: {
       name: "Sam Sample",
       email: `test-${randomUUID()}@example.com`,
       passwordHash: "not-a-real-hash",
+      ...extraData,
     },
   });
   createdIds.push(user.id);

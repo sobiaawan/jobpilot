@@ -26,15 +26,11 @@ test("a match is sent to the user, saved, and counted", async () => {
     missingSkills: [{ name: "Docker" }, { name: "TypeScript" }],
   });
 
-  const [saved, savedCount, matchesLeft] = await Promise.all([
-    prisma.application.findMany({ where: { userId: user.id } }),
-    getSavedCount(user),
-    getMatchesLeft(user),
-  ]);
+  const saved = await prisma.application.findMany({ where: { userId: user.id } });
   expect(saved).toHaveLength(1);
   expect(saved[0]).toMatchObject({ id: body.match.id, status: "SAVED", jobDescription });
-  expect(savedCount).toBe(1);
-  expect(matchesLeft).toBe(9);
+  expect(await getSavedCount(user)).toBe(1);
+  expect(await getMatchesLeft(user)).toBe(9);
 });
 
 test("only logged-in users can use the matcher", async () => {

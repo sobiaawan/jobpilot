@@ -15,7 +15,7 @@ test("the 11th match is refused before the AI is asked", async () => {
 
   const { status, body } = await checkJob(user);
   expect(status).toBe(429);
-  expect(body.error).toMatch(/^You have used your 10 AI matches for today\. You can try again in /);
+  expect(body.error).toMatch(/^You have used your 10 checks for today\. You can try again in /);
   expect(sentRequests).toHaveLength(0);
 });
 
@@ -38,5 +38,6 @@ test("a try counts if Google did the work, but nothing is saved", async () => {
   const { status } = await checkJob(user);
   expect(status).toBe(422);
 
-  expect(await Promise.all([getMatchesLeft(user), getSavedCount(user)])).toEqual([9, 0]);
+  expect(await getMatchesLeft(user)).toBe(9);
+  expect(await getSavedCount(user)).toBe(0);
 });

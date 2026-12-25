@@ -1,6 +1,5 @@
 import request from "supertest";
 import { app } from "../src/app.js";
-import { prisma } from "../src/db.js";
 import { createToken } from "../src/lib/token.js";
 import { jobDescription, resumeText } from "./samples.js";
 import { createTestUser } from "./testUsers.js";
@@ -9,11 +8,10 @@ export const job = { jobTitle: "Frontend Developer", company: "Northwind", jobDe
 
 // A logged-in user with a resume, who already used some of the daily matches
 export async function createLoggedInUser({ usedMatches = 0 } = {}) {
-  const { id } = await createTestUser();
-  await Promise.all([
-    prisma.resume.create({ data: { userId: id, fileName: "sample.pdf", text: resumeText } }),
-    prisma.aiRequest.createMany({ data: Array(usedMatches).fill({ userId: id }) }),
-  ]);
+  const { id } = await createTestUser({
+    resume: { create: { fileName: "sample.pdf", text: resumeText } },
+    aiRequests: { create: Array(usedMatches).fill({}) },
+  });
   return { id, token: createToken(id) };
 }
 
