@@ -79,9 +79,12 @@ Done when: pasting a job description shows a real AI match result with proof, an
   tests for this. New jobs come from the matcher.
 - Board with five columns (Saved / Applied / Interview / Offer / Rejected). Dragging with @dnd-kit
   changes the status. The Move menu does the same on phones and with only the keyboard.
+- On phones, the numbers at the top, such as "2 Interview", jump to their group
 - Every job has its own page: the saved result with score, proof and tips, plus the status, the day I
   applied, my notes and the job post
-- JobPilot asks me to confirm before it deletes a job
+- When a job leaves "Saved", JobPilot fills in today as the applied date. Back in "Saved", it clears
+  that date again, but never a date that I typed.
+- JobPilot asks me to confirm before it deletes a job, and before I leave a job with unsaved changes
 Done when: I can change a job's status with a mouse, on a phone and with only the keyboard, it is
 saved, and I can open every saved result again.
 
