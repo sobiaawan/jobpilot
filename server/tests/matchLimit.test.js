@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, expect, jest, test } from "@jest/globals";
-import { checkJob, createLoggedInUser, getMatchesLeft, getSavedCount } from "./api.js";
+import { checkJob, createUserWithResume, getMatchesLeft, getSavedJobs } from "./api.js";
 import { pretendGemini, sentRequests } from "./pretendGemini.js";
 import { goodAnswer } from "./samples.js";
 import { deleteTestUsers } from "./testUsers.js";
@@ -11,7 +11,7 @@ beforeEach(() => {
 afterAll(deleteTestUsers);
 
 test("the 11th match is refused before the AI is asked", async () => {
-  const user = await createLoggedInUser({ usedMatches: 10 });
+  const user = await createUserWithResume({ usedMatches: 10 });
 
   const { status, body } = await checkJob(user);
   expect(status).toBe(429);
@@ -20,7 +20,7 @@ test("the 11th match is refused before the AI is asked", async () => {
 });
 
 test("a try doesn't count if Google didn't answer", async () => {
-  const user = await createLoggedInUser();
+  const user = await createUserWithResume();
   pretendGemini.sendsError(429, "quota_exceeded");
 
   const { status, body } = await checkJob(user);
@@ -32,12 +32,12 @@ test("a try doesn't count if Google didn't answer", async () => {
 });
 
 test("a try counts if Google did the work, but nothing is saved", async () => {
-  const user = await createLoggedInUser();
+  const user = await createUserWithResume();
   pretendGemini.answers({ ...goodAnswer, requirements: [] });
 
   const { status } = await checkJob(user);
   expect(status).toBe(422);
 
   expect(await getMatchesLeft(user)).toBe(9);
-  expect(await getSavedCount(user)).toBe(0);
+  expect(await getSavedJobs(user)).toEqual([]);
 });

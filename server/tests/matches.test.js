@@ -1,35 +1,33 @@
 import { afterAll, beforeEach, expect, test } from "@jest/globals";
 import request from "supertest";
 import { app } from "../src/app.js";
-import { prisma } from "../src/db.js";
-import { createToken } from "../src/lib/token.js";
-import { checkJob, createLoggedInUser, getMatchesLeft, getSavedCount, job } from "./api.js";
+import { checkJob, createUserWithResume, getMatchesLeft, getSavedJobs, job, send } from "./api.js";
 import { pretendGemini, sentRequests } from "./pretendGemini.js";
 import { goodAnswer, jobDescription } from "./samples.js";
-import { createTestUser, deleteTestUsers } from "./testUsers.js";
+import { createLoggedInUser, deleteTestUsers } from "./testUsers.js";
 
 beforeEach(() => pretendGemini.reset());
 afterAll(deleteTestUsers);
 
-test("a match is sent to the user, saved, and counted", async () => {
-  const user = await createLoggedInUser();
+test("a match is saved and counted, and the user can open it", async () => {
+  const user = await createUserWithResume();
   pretendGemini.answers(goodAnswer);
 
   // PostgreSQL can't store the "\0" character, so it must be removed
   const { status, body } = await checkJob(user, { ...job, company: " North\0wind " });
   expect(status).toBe(201);
-  expect(body.match).toMatchObject({
+
+  const { body: saved } = await send(user, "get", `/api/applications/${body.application.id}`);
+  expect(saved.application).toMatchObject({
     jobTitle: "Frontend Developer",
     company: "Northwind",
+    jobDescription,
+    status: "SAVED",
     matchScore: 68,
     scoreLabel: "Good match",
     missingSkills: [{ name: "Docker" }, { name: "TypeScript" }],
   });
-
-  const saved = await prisma.application.findMany({ where: { userId: user.id } });
-  expect(saved).toHaveLength(1);
-  expect(saved[0]).toMatchObject({ id: body.match.id, status: "SAVED", jobDescription });
-  expect(await getSavedCount(user)).toBe(1);
+  expect(await getSavedJobs(user)).toHaveLength(1);
   expect(await getMatchesLeft(user)).toBe(9);
 });
 
@@ -37,21 +35,20 @@ test("only logged-in users can use the matcher", async () => {
   const replies = await Promise.all([
     request(app).post("/api/matches").send(job),
     request(app).get("/api/matches/usage"),
-    request(app).get("/api/matches/count"),
   ]);
-  expect(replies.map(({ status }) => status)).toEqual([401, 401, 401]);
+  expect(replies.map(({ status }) => status)).toEqual([401, 401]);
 });
 
 test("a user without a resume is told to add one first", async () => {
-  const { id } = await createTestUser();
+  const user = await createLoggedInUser();
 
-  const { status, body } = await checkJob({ token: createToken(id) });
+  const { status, body } = await checkJob(user);
   expect(status).toBe(400);
   expect(body.error).toBe("Add your resume first. Then you can check a job.");
 });
 
 test("wrong input gets a clear message and never reaches the AI", async () => {
-  const user = await createLoggedInUser();
+  const user = await createUserWithResume();
   const wrongInputs = [
     [{ jobTitle: "  " }, "Job title is required"],
     [{ company: undefined }, "Company is required"],

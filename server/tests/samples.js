@@ -65,3 +65,20 @@ export function changeSkills(changes) {
   const requirements = goodAnswer.requirements.map((item) => ({ ...item, ...changes[item.skill] }));
   return { ...goodAnswer, requirements };
 }
+
+// A result as it is in the database
+export const savedJob = {
+  jobTitle: "Frontend Developer",
+  company: "Northwind",
+  jobDescription,
+  matchScore: 68,
+  scoreReason: "You prove 1 of the 2 must-have skills. The main gap is Docker.",
+  scoreBreakdown: [
+    { name: "Must have", points: 68, maxPoints: 100, reason: "1 of 2 skills proven" },
+  ],
+  matchedSkills: [
+    { name: "Git", importance: "must_have", resumeLine: "JS, HTML, CSS, Git", isOnlyListed: true },
+  ],
+  missingSkills: [{ name: "Docker", importance: "must_have" }],
+  tips: [{ requirement: "Docker", advice: "Put your API in a container.", resumeLine: null }],
+};

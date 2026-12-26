@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "../src/db.js";
+import { createToken } from "../src/lib/token.js";
 
 const createdIds = [];
 
@@ -15,6 +16,11 @@ export async function createTestUser(extraData = {}) {
   });
   createdIds.push(user.id);
   return user;
+}
+
+export async function createLoggedInUser(extraData) {
+  const { id } = await createTestUser(extraData);
+  return { id, token: createToken(id) };
 }
 
 // Deletes only the users that this test file created, with everything they own

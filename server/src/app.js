@@ -1,6 +1,7 @@
 import cors from "cors";
 import express from "express";
 import { errorHandler } from "./middleware/errorHandler.js";
+import { applicationsRouter } from "./routes/applications.js";
 import { authRouter } from "./routes/auth.js";
 import { matchesRouter } from "./routes/matches.js";
 import { resumeRouter } from "./routes/resume.js";
@@ -25,6 +26,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", authRouter);
 app.use("/api/resume", resumeRouter);
 app.use("/api/matches", matchesRouter);
+app.use("/api/applications", applicationsRouter);
 
 // This must come after all the routes
 app.use(errorHandler);
