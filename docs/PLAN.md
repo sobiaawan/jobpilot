@@ -59,9 +59,12 @@ Done when: I can upload my resume and see its text.
   checks that the line is really in the resume. A skill without proof counts as missing.
 - Resumes with two columns and bullet points on several lines are read in the right order
 - Different names for the same skill count as a match, such as "JS" and "JavaScript"
+- A skill that is only a word in the skills list is marked "Only listed in skills", because a real
+  example is stronger proof
 - The server calculates the score with fixed criteria: must-have skills 50, experience 30,
   nice-to-have skills 10, education and certificates 10. The user sees the points and a short reason.
-- 3 to 5 tips, each about something this job asks for and what to change in this resume
+- 3 to 5 tips, each about something this job asks for and what to change in this resume. Never about
+  links or contact details, because they are removed before the AI sees the resume.
 - Validate the reply with zod, retry once on a bad answer, clear message for every failure
 - Limit: 10 matches per user in any 24 hours, counted in the database so a restart can't reset it.
   The page shows how many are left.
@@ -71,11 +74,16 @@ Done when: I can upload my resume and see its text.
 - Automated tests with a pretend Gemini: daily limit, contact details, AI answer check, error messages
 Done when: pasting a job description shows a real AI match result with proof, and the tests pass.
 
-## Phase 5 — Application tracker
-- Applications CRUD API
-- Kanban board (Saved / Applied / Interview / Offer / Rejected) with @dnd-kit, dragging updates the status
-- Detail popup with notes and dates
-Done when: I can drag applications between columns and it is saved.
+## Phase 5 — Jobs board
+- Applications API: list, open, change and delete. Users only reach their own jobs, with automated
+  tests for this. New jobs come from the matcher.
+- Board with five columns (Saved / Applied / Interview / Offer / Rejected). Dragging with @dnd-kit
+  changes the status. The Move menu does the same on phones and with only the keyboard.
+- Every job has its own page: the saved result with score, proof and tips, plus the status, the day I
+  applied, my notes and the job post
+- JobPilot asks me to confirm before it deletes a job
+Done when: I can change a job's status with a mouse, on a phone and with only the keyboard, it is
+saved, and I can open every saved result again.
 
 ## Phase 6 — Dashboard
 - Stats API: total applied, interviews, offers, average match score, response rate
@@ -85,8 +93,9 @@ Done when: the dashboard shows my real numbers.
 
 ## Phase 7 — Demo mode + backup AI
 - "Try demo" mode that shows a saved example result without calling the AI
-- Groq as a backup AI provider if Gemini returns a 429 error
-Done when: the demo works without using the AI, and a match still works when Gemini is at its limit.
+- Groq as a backup AI provider if Gemini is at its limit (429 error), busy or too slow
+Done when: the demo works without using the AI, and a match still works when Gemini is at its limit,
+busy or too slow.
 
 ## Phase 8 — Tests + CI
 - Jest + Supertest for the auth routes. The match routes already have tests from Phase 4.
