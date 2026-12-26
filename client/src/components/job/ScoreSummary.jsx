@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 // The big number, and the reason for it in one or two sentences.
 // "headingRef" lets the page move the focus here.
 export function ScoreSummary({ job, headingRef }) {
@@ -22,13 +24,13 @@ export function ScoreSummary({ job, headingRef }) {
         </h1>
         <p className="mt-3.5 max-w-[36em] text-lead text-pretty wrap-break-word">{scoreReason}</p>
         <div className="mt-2 flex flex-wrap items-center gap-x-6">
-          <a href="#tips" className="inline-flex min-h-11 items-center text-link">
+          <Link to="#tips" className="inline-flex min-h-11 items-center text-link">
             See what to change
-          </a>
+          </Link>
           {/* On a laptop, the status and the notes are already next to the result */}
-          <a href="#application" className="inline-flex min-h-11 items-center text-link lg:hidden">
+          <Link to="#application" className="inline-flex min-h-11 items-center text-link lg:hidden">
             Status and notes
-          </a>
+          </Link>
           <p className="text-small text-muted">AI estimate. Check the proof yourself.</p>
         </div>
       </div>

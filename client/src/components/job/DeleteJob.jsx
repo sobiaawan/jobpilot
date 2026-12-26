@@ -11,6 +11,11 @@ export function DeleteJob({ job }) {
   const navigate = useNavigate()
   const name = `${job.jobTitle} at ${job.company}`
 
+  function handleAsk() {
+    setErrorMessage('')
+    setIsAsking(true)
+  }
+
   async function handleDelete() {
     setErrorMessage('')
     setIsDeleting(true)
@@ -27,7 +32,7 @@ export function DeleteJob({ job }) {
     <>
       <button
         type="button"
-        onClick={() => setIsAsking(true)}
+        onClick={handleAsk}
         className="min-h-11 font-semibold text-error underline underline-offset-4"
       >
         Delete this job

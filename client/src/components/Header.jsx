@@ -12,12 +12,12 @@ function getLinkStyle({ isActive }) {
 export function Header({ homePath, links, children }) {
   return (
     <header className="border-b border-line">
-      <a
-        href="#content"
+      <Link
+        to="#content"
         className="sr-only rounded-md bg-ink px-4 py-3 text-white focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:px-4 focus:py-3"
       >
         Skip to the content
-      </a>
+      </Link>
       <div className="page flex flex-wrap items-center gap-x-8 gap-y-1 py-3.5">
         <Link
           to={homePath}

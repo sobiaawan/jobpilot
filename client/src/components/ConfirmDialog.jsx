@@ -2,7 +2,7 @@ import { useEffect, useId, useRef } from 'react'
 import { Button } from './Button.jsx'
 
 // A question on top of the page, for a step that can't be undone. Only show it while the user
-// has to answer. Esc means no, and the safe answer gets the focus.
+// has to answer. Esc means no, and the safe answer gets the focus. While "isBusy", it stays open.
 export function ConfirmDialog({ title, children, yes, no, onYes, onNo, isBusy = false }) {
   const dialog = useRef(null)
   const id = useId()
@@ -18,6 +18,7 @@ export function ConfirmDialog({ title, children, yes, no, onYes, onNo, isBusy = 
       ref={dialog}
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-text`}
+      onCancel={(event) => isBusy && event.preventDefault()}
       onClose={onNo}
       className="m-auto w-[calc(100%-2rem)] max-w-[32.5rem] rounded-lg bg-white p-6 text-ink backdrop:bg-ink/55 sm:p-8"
     >
@@ -32,7 +33,12 @@ export function ConfirmDialog({ title, children, yes, no, onYes, onNo, isBusy = 
           {yes}
         </Button>
         {/* Closing the dialog ourselves returns the focus to where it was. Then onClose runs. */}
-        <Button kind="quiet" data-safe-answer onClick={() => dialog.current.close()}>
+        <Button
+          kind="quiet"
+          disabled={isBusy}
+          data-safe-answer
+          onClick={() => dialog.current.close()}
+        >
           {no}
         </Button>
       </div>

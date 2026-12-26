@@ -4,6 +4,19 @@ const numberFormat = new Intl.NumberFormat('en-US')
 // "22 December 2026"
 export const formatDate = (date) => dateFormat.format(new Date(date))
 
+// "22 Dec", or "22 Dec 2025" for another year. A day without a time, such as "2026-12-22",
+// is the same in every time zone.
+export function formatShortDate(text) {
+  const date = new Date(text)
+  const isThisYear = date.getFullYear() === new Date().getFullYear()
+  return date.toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: isThisYear ? undefined : 'numeric',
+    timeZone: text.includes('T') ? undefined : 'UTC',
+  })
+}
+
 // "15,000"
 export const formatNumber = (number) => numberFormat.format(number)
 
