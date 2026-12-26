@@ -74,7 +74,7 @@ Done when: I can upload my resume and see its text.
 - Automated tests with a pretend Gemini: daily limit, contact details, AI answer check, error messages
 Done when: pasting a job description shows a real AI match result with proof, and the tests pass.
 
-## Phase 5 — Jobs board
+## Phase 5 — Jobs board ✅ DONE
 - Applications API: list, open, change and delete. Users only reach their own jobs, with automated
   tests for this. New jobs come from the matcher.
 - Board with five columns (Saved / Applied / Interview / Offer / Rejected). Dragging with @dnd-kit

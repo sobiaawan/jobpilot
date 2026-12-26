@@ -64,8 +64,7 @@ export function JobBoard({ jobs, onMove }) {
   const [draggedId, setDraggedId] = useState(null)
   const [focusedId, setFocusedId] = useState(null)
 
-  const findJob = (id) => jobs.find((job) => job.id === id)
-  const draggedJob = findJob(draggedId)
+  const draggedJob = jobs.find(({ id }) => id === draggedId)
   const groups = groupByStatus(jobs)
 
   function handleDragStart({ active }) {
@@ -73,9 +72,9 @@ export function JobBoard({ jobs, onMove }) {
     setDraggedId(active.id)
   }
 
-  function handleDragEnd({ active, over }) {
+  function handleDragEnd({ over }) {
     setDraggedId(null)
-    if (over) onMove(findJob(active.id), over.id)
+    if (over && draggedJob) onMove(draggedJob, over.id)
   }
 
   // The job moves to another column, and the keyboard goes with it
