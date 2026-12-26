@@ -24,7 +24,7 @@ export function useForm({ checks, onSubmit }) {
   async function handleSubmit(event) {
     event.preventDefault()
     const values = Object.fromEntries(new FormData(event.currentTarget))
-    const errors = findErrors(values, checks)
+    const errors = findErrors(event.currentTarget, checks)
     setFieldErrors(errors)
     setErrorMessage('')
     if (Object.keys(errors).length > 0) return

@@ -8,8 +8,6 @@ import { ResumeUploadButton } from '../components/ResumeUploadButton.jsx'
 import { useServerData } from '../hooks/useServerData.js'
 import { formatDate } from '../lib/format.js'
 
-const paths = ['/resume']
-
 async function sendFile(file) {
   const formData = new FormData()
   formData.append('resume', file)
@@ -34,7 +32,7 @@ function ResumeText({ text }) {
 }
 
 export function ResumePage() {
-  const { status, data, errorMessage, reload, setData } = useServerData(paths)
+  const { status, data, errorMessage, reload, updateData } = useServerData('/resume')
   const [isUploading, setIsUploading] = useState(false)
   const [notice, setNotice] = useState(null) // what happened to the last upload
 
@@ -43,7 +41,8 @@ export function ResumePage() {
     setIsUploading(true)
 
     try {
-      setData(await sendFile(file))
+      const savedResume = await sendFile(file)
+      updateData(() => savedResume)
       setNotice({
         kind: 'success',
         message: 'Your resume is saved. JobPilot uses it for the next job you check.',

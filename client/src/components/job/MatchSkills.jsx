@@ -24,7 +24,7 @@ export function MatchSkills({ match }) {
   ].filter(({ skills }) => skills.length > 0)
 
   return sections.map(({ title, skills, firstDelay }, index) => (
-    <section key={title} className="mt-18">
+    <section key={title} className="mt-18 first:mt-0">
       <h2 className="text-section">{title}</h2>
       {index === 0 && (
         <p className="mt-2 text-pretty text-muted">

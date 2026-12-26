@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { api } from '../../api/client.js'
 import { useForm } from '../../hooks/useForm.js'
 import { formatNumber } from '../../lib/format.js'
@@ -7,8 +8,8 @@ import { Button } from '../Button.jsx'
 import { FormField } from '../FormField.jsx'
 import { Notice } from '../Notice.jsx'
 import { PageIntro } from '../PageIntro.jsx'
+import { ResultOutline } from '../ResultOutline.jsx'
 import { ChecksLeft } from './ChecksLeft.jsx'
-import { ResultOutline } from './ResultOutline.jsx'
 import { ResumeInfo } from './ResumeInfo.jsx'
 import { WaitingMessage } from './WaitingMessage.jsx'
 
@@ -33,16 +34,18 @@ const checks = {
   jobDescription: isJobDescription,
 }
 
-// "onMatch" gets the result. "onTried" runs after every try, because it may have cost a check.
-export function MatchForm({ resume, usage, isNextJob, onMatch, onTried }) {
+// "onFailed" loads the number of checks again, because a failed try can also cost one
+export function MatchForm({ resume, usage, onFailed }) {
   const [length, setLength] = useState(0)
+  const navigate = useNavigate()
 
   async function checkJob(job) {
     try {
       const response = await api.post('/matches', job)
-      onMatch(response.data.match)
-    } finally {
-      onTried()
+      navigate(`/jobs/${response.data.application.id}`)
+    } catch (error) {
+      onFailed()
+      throw error
     }
   }
 
@@ -69,7 +72,6 @@ export function MatchForm({ resume, usage, isNextJob, onMatch, onTried }) {
               error={fieldErrors.jobTitle}
               isLocked={isSending}
               maxLength={150}
-              autoFocus={isNextJob}
             />
             <FormField
               label="Company"
@@ -118,7 +120,11 @@ export function MatchForm({ resume, usage, isNextJob, onMatch, onTried }) {
         </aside>
       </div>
 
-      {isSending && <ResultOutline />}
+      {isSending && (
+        <div className="mt-12 border-t-2 border-line pt-11">
+          <ResultOutline />
+        </div>
+      )}
     </>
   )
 }

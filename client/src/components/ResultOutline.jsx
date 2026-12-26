@@ -1,11 +1,11 @@
-import { Bar, OutlineRow } from '../Outline.jsx'
+import { Bar, OutlineRow } from './Outline.jsx'
 
 const partWidths = ['48%', '28%', '9%', '9%']
 
-// The shape of the result, while the AI is working
+// The shape of a match result, while the AI is working or a saved result is loading
 export function ResultOutline() {
   return (
-    <div aria-hidden="true" className="mt-12 border-t-2 border-line pt-11">
+    <div aria-hidden="true">
       <div className="split items-end gap-y-6">
         <div className="md:pr-6">
           <Bar width="15.5rem" height="10rem" />

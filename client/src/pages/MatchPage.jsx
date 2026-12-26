@@ -1,14 +1,10 @@
-import { useEffect, useState } from 'react'
 import { ButtonLink } from '../components/Button.jsx'
 import { LoadError } from '../components/LoadError.jsx'
 import { MatchForm } from '../components/match/MatchForm.jsx'
-import { MatchResult } from '../components/match/MatchResult.jsx'
 import { PageOutline } from '../components/Outline.jsx'
 import { PageIntro } from '../components/PageIntro.jsx'
 import { SkillList } from '../components/SkillList.jsx'
 import { useServerData } from '../hooks/useServerData.js'
-
-const paths = ['/resume', '/matches/usage']
 
 function MissingResume() {
   return (
@@ -26,19 +22,7 @@ function MissingResume() {
 }
 
 export function MatchPage() {
-  const { status, data, errorMessage, reload } = useServerData(paths)
-  const [match, setMatch] = useState(null)
-  const [isNextJob, setIsNextJob] = useState(false)
-
-  // The form and the result replace each other, so start at the top each time
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [match])
-
-  function handleCheckAnother() {
-    setMatch(null)
-    setIsNextJob(true)
-  }
+  const { status, data, errorMessage, reload } = useServerData('/resume', '/matches/usage')
 
   if (status === 'loading') return <PageOutline />
   if (status === 'failed') {
@@ -51,15 +35,6 @@ export function MatchPage() {
   }
 
   const { resume, usage } = data
-  if (match) return <MatchResult match={match} usage={usage} onCheckAnother={handleCheckAnother} />
   if (!resume) return <MissingResume />
-  return (
-    <MatchForm
-      resume={resume}
-      usage={usage}
-      isNextJob={isNextJob}
-      onMatch={setMatch}
-      onTried={reload}
-    />
-  )
+  return <MatchForm resume={resume} usage={usage} onFailed={reload} />
 }

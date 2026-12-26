@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { ButtonLink } from '../components/Button.jsx'
 import { Icon } from '../components/Icon.jsx'
 import { LoadError } from '../components/LoadError.jsx'
@@ -7,8 +8,6 @@ import { GapLine } from '../components/ResumeLine.jsx'
 import { useAuth } from '../context/AuthContext.js'
 import { useServerData } from '../hooks/useServerData.js'
 import { formatDate } from '../lib/format.js'
-
-const paths = ['/resume', '/matches/count']
 
 // What to do next: add a resume, check a first job, or check another one
 function getNextStep(userName, resume, savedCount) {
@@ -34,18 +33,21 @@ function getNextStep(userName, resume, savedCount) {
 }
 
 // One row of the overview. Without a title, it shows that there is nothing yet.
-function OverviewRow({ name, title, details }) {
+function OverviewRow({ name, title, details, link }) {
   return (
     <div className="split items-center py-5.5">
       <dt className="font-semibold">{name}</dt>
       <dd className="min-w-0">
         {title ? (
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <Icon name="check" />
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="font-semibold wrap-anywhere">{title}</p>
               <p className="text-small text-muted">{details}</p>
             </div>
+            <Link to={link.to} className="inline-flex min-h-11 items-center text-link max-sm:ml-9">
+              {link.text}
+            </Link>
           </div>
         ) : (
           <GapLine />
@@ -57,7 +59,7 @@ function OverviewRow({ name, title, details }) {
 
 export function DashboardPage() {
   const { user } = useAuth()
-  const { status, data, errorMessage, reload } = useServerData(paths)
+  const { status, data, errorMessage, reload } = useServerData('/resume', '/applications')
 
   if (status === 'loading') return <PageOutline />
   if (status === 'failed') {
@@ -69,7 +71,8 @@ export function DashboardPage() {
     )
   }
 
-  const { resume, savedCount } = data
+  const { resume, applications } = data
+  const savedCount = applications.length
   const { title, text, link } = getNextStep(user.name, resume, savedCount)
 
   return (
@@ -85,11 +88,13 @@ export function DashboardPage() {
           name="Your resume"
           title={resume?.fileName}
           details={resume && `Uploaded ${formatDate(resume.updatedAt)}`}
+          link={{ to: '/resume', text: 'Check the text' }}
         />
         <OverviewRow
-          name="Your applications"
-          title={savedCount > 0 && `${savedCount} saved`}
+          name="Your jobs"
+          title={savedCount > 0 && `${savedCount} ${savedCount === 1 ? 'job' : 'jobs'}`}
           details="Each with its score, proof and tips"
+          link={{ to: '/jobs', text: 'Open your board' }}
         />
       </dl>
     </>

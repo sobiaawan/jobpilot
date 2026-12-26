@@ -12,6 +12,8 @@ const shapes = {
     </>
   ),
   check: <path d="M4.5 12.6 9.8 18 19.5 6.6" />,
+  back: <path d="m15 5-7 7 7 7" />,
+  down: <path d="m5 9 7 7 7-7" />,
 }
 
 // The text next to an icon always says the same, so screen readers can skip it

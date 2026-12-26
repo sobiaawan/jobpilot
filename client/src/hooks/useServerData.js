@@ -6,11 +6,12 @@ async function fetchAll(paths) {
   return Object.assign({}, ...replies.map(({ data }) => data))
 }
 
-// Loads what a page needs when it opens. "status" is loading, ready or failed.
-// "paths" must be a list from outside the component, so it stays the same.
-export function useServerData(paths) {
+// Loads what a page needs when it opens, such as useServerData('/resume', '/matches/usage').
+// "status" is loading, ready, failed, or missing if the server doesn't have it.
+export function useServerData(...paths) {
   const [result, setResult] = useState({ status: 'loading' })
   const [attempt, setAttempt] = useState(1)
+  const allPaths = paths.join(' ')
 
   useEffect(() => {
     // A late reply must not change anything after the user left the page
@@ -18,11 +19,12 @@ export function useServerData(paths) {
 
     async function load() {
       try {
-        const data = await fetchAll(paths)
+        const data = await fetchAll(allPaths.split(' '))
         if (isCurrent) setResult({ status: 'ready', data })
       } catch (error) {
         if (!isCurrent) return
-        const failed = { status: 'failed', errorMessage: getErrorMessage(error) }
+        const status = error.response?.status === 404 ? 'missing' : 'failed'
+        const failed = { status, errorMessage: getErrorMessage(error) }
         setResult((current) => (current.status === 'ready' ? current : failed))
       }
     }
@@ -32,7 +34,7 @@ export function useServerData(paths) {
     return () => {
       isCurrent = false
     }
-  }, [paths, attempt])
+  }, [allPaths, attempt])
 
   // Loads everything again. Data that is already on the page stays until the new data is here.
   function reload() {
@@ -40,7 +42,10 @@ export function useServerData(paths) {
     setAttempt((current) => current + 1)
   }
 
-  const setData = (data) => setResult({ status: 'ready', data })
+  // Changes what the page shows, such as updateData((data) => ({ ...data, resume }))
+  function updateData(change) {
+    setResult((current) => ({ status: 'ready', data: change(current.data) }))
+  }
 
-  return { ...result, reload, setData }
+  return { ...result, reload, updateData }
 }
