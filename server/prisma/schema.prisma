@@ -49,7 +49,7 @@ model Application {
   matchScore     Int?
   scoreReason    String?
   scoreBreakdown Json              @default("[]") // [{ name, points, maxPoints, reason }]
-  matchedSkills  Json              @default("[]") // [{ name, importance, resumeLine }]
+  matchedSkills  Json              @default("[]") // [{ name, importance, resumeLine, isOnlyListed }]
   missingSkills  Json              @default("[]") // [{ name, importance }]
   tips           Json              @default("[]") // [{ requirement, advice, resumeLine }]
   status         ApplicationStatus @default(SAVED)

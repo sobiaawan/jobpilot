@@ -12,12 +12,14 @@ export function SkillList({ skills, firstDelay = 300 }) {
         <p>Your resume says</p>
       </div>
       <dl className="divide-y divide-line border-t-2 border-ink">
-        {skills.map(({ name, resumeLine }, index) => (
+        {skills.map(({ name, resumeLine, isOnlyListed }, index) => (
           <div key={name} className="split py-4">
             <dt className="font-semibold wrap-break-word md:pr-6">{name}</dt>
             <dd className="min-w-0">
               {resumeLine ? (
-                <ProofLine delay={firstDelay + index * LINE_DELAY}>{resumeLine}</ProofLine>
+                <ProofLine isOnlyListed={isOnlyListed} delay={firstDelay + index * LINE_DELAY}>
+                  {resumeLine}
+                </ProofLine>
               ) : (
                 <GapLine />
               )}

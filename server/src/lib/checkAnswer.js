@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { createQuoteFinder } from "./findQuote.js";
 import { answerSchema } from "./matchPrompt.js";
+import { isAboutRemovedDetails } from "./removedDetails.js";
+import { readLineKinds } from "./resumeSections.js";
 import { findSkillLine, getSkillKey } from "./skillNames.js";
 
 const MAX_SKILLS = 25;
@@ -17,9 +19,10 @@ function readJson(text) {
 
 // Every skill once, with the must-haves first
 function removeDuplicates(requirements) {
+  const skills = requirements.filter(({ skill }) => !isAboutRemovedDetails(skill));
   const mustHavesFirst = [
-    ...requirements.filter(({ importance }) => importance === "must_have"),
-    ...requirements.filter(({ importance }) => importance === "nice_to_have"),
+    ...skills.filter(({ importance }) => importance === "must_have"),
+    ...skills.filter(({ importance }) => importance === "nice_to_have"),
   ];
   const seen = new Set();
   return mustHavesFirst.filter(({ skill }) => {
@@ -36,19 +39,30 @@ function removeDuplicates(requirements) {
 export function createAnswerCheck({ jobLines, resumeLines, originalLines }) {
   const findInJob = createQuoteFinder(jobLines);
   const findInResume = createQuoteFinder(resumeLines);
+  const kinds = readLineKinds(originalLines);
+  const examples = resumeLines.map((line, index) => (kinds[index] === "example" ? line : ""));
 
   const isInJob = (name, phrase) =>
     findInJob(phrase) !== null || findSkillLine(name, jobLines) !== -1;
 
-  // Returns the full line from the user's own resume, never the text from the AI
-  function readFromResume(quote) {
-    const place = findInResume(quote);
-    return place && originalLines.slice(place.first, place.last + 1).join(" ");
+  // The full line from the user's own resume, never the text from the AI
+  const readLine = ({ first, last }) => originalLines.slice(first, last + 1).join(" ");
+
+  function findByName(skill, lines) {
+    const index = findSkillLine(skill, lines);
+    return index === -1 ? null : { first: index, last: index };
   }
 
-  // If the AI missed a skill or copied a line badly, look for the skill's name ourselves
-  const findProof = ({ skill, resume_line }) =>
-    readFromResume(resume_line) ?? originalLines[findSkillLine(skill, resumeLines)];
+  // An example of the skill in use is the best proof. If the AI chose the skills list, missed a
+  // skill or copied a line badly, we look for the skill's name ourselves.
+  function findProof({ skill, resume_line }) {
+    const chosen = findInResume(resume_line);
+    const isListed = ({ first }) => kinds[first] === "list";
+    if (chosen && !isListed(chosen)) return { resumeLine: readLine(chosen), isOnlyListed: false };
+
+    const place = findByName(skill, examples) ?? chosen ?? findByName(skill, resumeLines);
+    return place && { resumeLine: readLine(place), isOnlyListed: isListed(place) };
+  }
 
   function checkSkills(requirements, problems) {
     const matchedSkills = [];
@@ -61,9 +75,9 @@ export function createAnswerCheck({ jobLines, resumeLines, originalLines }) {
         continue;
       }
 
-      const resumeLine = findProof(requirement);
-      if (resumeLine) {
-        matchedSkills.push({ name, importance, resumeLine });
+      const proof = findProof(requirement);
+      if (proof) {
+        matchedSkills.push({ name, importance, ...proof });
         continue;
       }
       missingSkills.push({ name, importance });
@@ -77,13 +91,15 @@ export function createAnswerCheck({ jobLines, resumeLines, originalLines }) {
     const tipProblems = [];
 
     for (const { asks_for: requirement, job_phrase, resume_line, advice } of tips) {
-      const resumeLine = readFromResume(resume_line);
-      if (!isInJob(requirement, job_phrase)) {
+      const place = findInResume(resume_line);
+      if (isAboutRemovedDetails(`${requirement}. ${advice}`)) {
+        tipProblems.push(`Don't give tips about links or contact details (tip: ${requirement}).`);
+      } else if (!isInJob(requirement, job_phrase)) {
         tipProblems.push(`The job post doesn't say "${job_phrase}" (tip: ${requirement}).`);
-      } else if (resume_line && !resumeLine) {
+      } else if (resume_line && !place) {
         tipProblems.push(`The resume has no line "${resume_line}" (tip: ${requirement}).`);
       } else {
-        goodTips.push({ requirement, advice, resumeLine });
+        goodTips.push({ requirement, advice, resumeLine: place && readLine(place) });
       }
     }
 

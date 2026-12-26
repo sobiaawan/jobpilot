@@ -25,17 +25,25 @@ describe("a good answer", () => {
           name: "React",
           importance: "must_have",
           resumeLine: "Built a React dashboard used by 200 students",
+          isOnlyListed: false,
         },
-        { name: "JavaScript", importance: "must_have", resumeLine: "JS, HTML, CSS, Git" },
+        {
+          name: "JavaScript",
+          importance: "must_have",
+          resumeLine: "JS, HTML, CSS, Git",
+          isOnlyListed: true,
+        },
         {
           name: "REST APIs",
           importance: "must_have",
           resumeLine: "Wrote a REST API in Node.js with 12 routes for courses and grades",
+          isOnlyListed: false,
         },
         {
           name: "Figma",
           importance: "nice_to_have",
           resumeLine: "Turned 14 Figma screens into HTML and CSS pages",
+          isOnlyListed: false,
         },
       ],
       missingSkills: [
@@ -94,8 +102,25 @@ describe("proof from the resume", () => {
       name: "JavaScript",
       importance: "must_have",
       resumeLine: "JS, HTML, CSS, Git",
+      isOnlyListed: true,
     });
     expect(sentRequests).toHaveLength(1);
+  });
+
+  test("a line that shows the skill in use is chosen over the skills list", async () => {
+    const css = {
+      skill: "CSS",
+      importance: "must_have",
+      job_phrase: "clean CSS",
+      resume_line: "JS, HTML, CSS, Git",
+    };
+    pretendGemini.answers({ ...goodAnswer, requirements: [...goodAnswer.requirements, css] });
+
+    const { matchedSkills } = await match({ jobDescription: `${jobDescription}\nYou write clean CSS` });
+    expect(matchedSkills.find(({ name }) => name === "CSS")).toMatchObject({
+      resumeLine: "Turned 14 Figma screens into HTML and CSS pages",
+      isOnlyListed: false,
+    });
   });
 
   test("a skill that the AI lists under two names counts once", async () => {
@@ -121,6 +146,21 @@ describe("proof from the resume", () => {
     const { missingSkills } = await match();
     expect(getNames(missingSkills)).toEqual(["Docker", "TypeScript"]);
   });
+
+  test("a portfolio link is never missing, because the AI can't see links", async () => {
+    const portfolio = {
+      skill: "online portfolio",
+      importance: "must_have",
+      job_phrase: "a link to your portfolio",
+      resume_line: "",
+    };
+    pretendGemini.answers({ ...goodAnswer, requirements: [portfolio, ...goodAnswer.requirements] });
+
+    const jobWithLink = `${jobDescription}\nSend us a link to your portfolio`;
+    const { matchScore, missingSkills } = await match({ jobDescription: jobWithLink });
+    expect(getNames(missingSkills)).toEqual(["Docker", "TypeScript"]);
+    expect(matchScore).toBe(68);
+  });
 });
 
 describe("tips", () => {
@@ -145,6 +185,16 @@ describe("tips", () => {
 
     const { tips } = await match();
     expect(tips).toHaveLength(3);
+  });
+
+  test("a tip about a link or contact details is left out", async () => {
+    const tip = { ...goodAnswer.tips[2], advice: "Add a link to your GitHub profile." };
+    pretendGemini.answers({ ...goodAnswer, tips: [tip, ...goodAnswer.tips] });
+
+    const { tips } = await match();
+    expect(tips.map(({ advice }) => advice)).not.toContain(tip.advice);
+    expect(tips).toHaveLength(3);
+    expect(sentRequests).toHaveLength(1);
   });
 
   test("the AI is asked again if fewer than three good tips are left", async () => {
