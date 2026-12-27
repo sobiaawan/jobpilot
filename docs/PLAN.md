@@ -91,10 +91,16 @@ Done when: I can change a job's status with a mouse, on a phone and with only th
 saved, and I can open every saved result again.
 
 ## Phase 6 — Dashboard
-- Stats API: total applied, interviews, offers, average match score, response rate
-- The numbers in one clear sentence, then the applications in one chart with recharts, where each
-  highlighter stroke is as long as the match score
-Done when: the dashboard shows my real numbers.
+- The dashboard answers "How is it going, and what should I do next?". The Jobs page is for single jobs.
+- One sentence with my real numbers, such as "You applied to 8 jobs and 5 replied"
+- One chart: "Are you applying to your best matches?" One box for each job, filled if I applied, in
+  four rows from strong to weak match. The numbers are also there in words. It is plain HTML, so it
+  doesn't need recharts.
+- "Skills to learn next": the skills that are missing most often in my jobs. Different names for the
+  same skill count as one, and skills in my current resume are left out.
+- No advice below 3 jobs, no average below 5 jobs, and never percentages
+- The server counts everything, only from my own jobs, with automated tests
+Done when: the dashboard shows my real numbers, and it looks good with 0, 1 and many jobs.
 
 ## Phase 7 — Demo mode + backup AI
 - "Try demo" mode that shows a saved example result without calling the AI
