@@ -1,16 +1,16 @@
 // The AI only reports facts. The score comes from these fixed rules, so the same facts
 // always give the same score.
 const FIT_SHARE = { fits: 1, partly_fits: 0.5, does_not_fit: 0 };
-const LABELS = [
-  { from: 80, label: "Strong match" },
-  { from: 60, label: "Good match" },
-  { from: 40, label: "Partial match" },
-  { from: 0, label: "Weak match" },
+export const SCORE_LEVELS = [
+  { label: "Strong match", from: 80, to: 100 },
+  { label: "Good match", from: 60, to: 79 },
+  { label: "Partial match", from: 40, to: 59 },
+  { label: "Weak match", from: 0, to: 39 },
 ];
 const MAX_GAPS = 3;
 
 export function getScoreLabel(score) {
-  return LABELS.find(({ from }) => score >= from).label;
+  return SCORE_LEVELS.find(({ from }) => score >= from).label;
 }
 
 function readSkills({ matchedSkills, missingSkills }, importance) {

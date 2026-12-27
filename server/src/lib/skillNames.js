@@ -38,6 +38,7 @@ const SAME_SKILL = [
   ["Infrastructure as code", "IaC"],
   // Testing
   ["Unit testing", "Unit test"],
+  ["Automated testing", "Automated test", "Test automation"],
   ["End-to-end testing", "End-to-end test", "E2E testing", "E2E test"],
   ["Test-driven development", "TDD"],
   ["Quality assurance", "QA"],
@@ -97,9 +98,12 @@ function getSkillNames(skill) {
   return SAME_SKILL.find((names) => names.some((name) => simplify(name) === wanted)) ?? [skill];
 }
 
+// The usual name of a skill: "JavaScript" for "JS". Other skills keep the name they have.
+export const getSkillName = (skill) => getSkillNames(skill)[0];
+
 // The same key for every name of a skill, so "JS" and "JavaScript" count once
 export function getSkillKey(skill) {
-  return simplify(getSkillNames(skill)[0]);
+  return simplify(getSkillName(skill));
 }
 
 // Finds whole names only: "Java" is not in "JavaScript", and "JS" is not in "Vue.js"
