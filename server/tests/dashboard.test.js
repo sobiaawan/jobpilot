@@ -57,6 +57,12 @@ describe("the sentence at the top", () => {
       "Right now: 1 offer and 2 rejections.",
     ],
     [
+      "two replies",
+      [[68, "OFFER"], [50, "REJECTED"]],
+      "You applied to 2 jobs and both replied.",
+      "Right now: 1 offer and 1 rejection.",
+    ],
+    [
       "1 open application",
       [[68, "INTERVIEW"], [50, "APPLIED"]],
       "You applied to 2 jobs and 1 replied.",
@@ -145,16 +151,38 @@ describe("the chart", () => {
 describe("are you applying to your best matches?", () => {
   const weakJobs = repeat(3, [30, "SAVED"]);
 
-  test("you applied to all of them: a friendly sentence, and no list", () => {
-    const { matches } = create([[86, "APPLIED"], [60, "REJECTED"], [74, "OFFER"], ...weakJobs]);
-    expect(matches.answer).toBe("Yes, well done! You applied to all 3 good and strong matches.");
-    expect(matches.nextJobs).toEqual([]);
-  });
-
-  test("you applied to the only one: a friendly sentence, and no list", () => {
-    const { matches } = create([[60, "APPLIED"], ...weakJobs]);
-    expect(matches.answer).toBe("Yes, well done! You applied to your only good or strong match.");
-    expect(matches.nextJobs).toEqual([]);
+  describe("yes, to all of them: a friendly sentence, and no list", () => {
+    test.each([
+      [
+        "all 3",
+        [[86, "APPLIED"], [60, "REJECTED"], [74, "OFFER"], ...weakJobs],
+        "Yes, well done! You applied to all 3 of your good and strong matches.",
+      ],
+      [
+        "both",
+        [[86, "APPLIED"], [60, "INTERVIEW"], ...weakJobs],
+        "Yes, well done! You applied to both of your good and strong matches.",
+      ],
+      [
+        "the only one",
+        [[60, "APPLIED"], ...weakJobs],
+        "Yes, well done! You applied to your only good or strong match.",
+      ],
+      [
+        "both, with 2 jobs in total",
+        [[86, "APPLIED"], [60, "APPLIED"]],
+        "Good start! You applied to both of your good and strong matches.",
+      ],
+      [
+        "the only one, with 1 job in total",
+        [[86, "APPLIED"]],
+        "Good start! You applied to your only good or strong match.",
+      ],
+    ])("%s", (name, pairs, answer) => {
+      const { matches } = create(pairs);
+      expect(matches.answer).toBe(answer);
+      expect(matches.nextJobs).toEqual([]);
+    });
   });
 
   test.each([
@@ -197,6 +225,30 @@ describe("are you applying to your best matches?", () => {
       { id: "job-2", jobTitle: "Job 2", company: "Northwind", matchScore: 74 },
       { id: "job-6", jobTitle: "Job 6", company: "Northwind", matchScore: 74 },
     ]);
+  });
+});
+
+describe("skills to learn next", () => {
+  const createWithSkills = (...names) => {
+    const jobs = createJobs(repeat(3, [50, "SAVED"])).map((job, index) => ({
+      ...job,
+      missingSkills: [{ name: names[index], importance: "must_have" }],
+    }));
+    return createDashboard({ userName: "Sam", resumeText: "React", jobs });
+  };
+
+  test("a skill that is missing in more than one job is on the list", () => {
+    expect(createWithSkills("Docker", "AWS", "Docker").skills).toEqual({
+      text: "Your jobs ask for these most often, and your resume doesn't show them yet.",
+      gaps: [{ name: "Docker", jobCount: 2, mustHaveCount: 2 }],
+    });
+  });
+
+  test("without such a skill, a sentence says so", () => {
+    expect(createWithSkills("Docker", "AWS", "Figma").skills).toEqual({
+      text: "No skill is missing in more than one job, so there is no clear next one.",
+      gaps: [],
+    });
   });
 });
 

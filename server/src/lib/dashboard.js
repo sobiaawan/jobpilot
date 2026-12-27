@@ -8,6 +8,7 @@ const MAX_NEXT_JOBS = 3;
 
 const countJobs = (count) => `${count} ${count === 1 ? "job" : "jobs"}`;
 const countWord = (count, word) => count > 0 && `${count} ${word}${count === 1 ? "" : "s"}`;
+const allOf = (count) => (count === 2 ? "both" : `all ${count}`);
 const joinWords = (words) => new Intl.ListFormat("en-GB").format(words.filter(Boolean));
 
 const isApplied = ({ status }) => status !== "SAVED";
@@ -56,7 +57,8 @@ function writeSummary({ userName, hasResume, jobs }) {
     countWord(countStatus("OFFER"), "offer"),
     countWord(countStatus("REJECTED"), "rejection"),
   ]);
-  const reply = applied === 1 ? "got a reply" : `${waiting === 0 ? "all " : ""}${replied} replied`;
+  const reply =
+    applied === 1 ? "got a reply" : `${waiting === 0 ? allOf(replied) : replied} replied`;
   return {
     title: `You applied to ${countJobs(applied)} and ${reply}.`,
     text: [
@@ -70,21 +72,21 @@ function writeSummary({ userName, hasResume, jobs }) {
 
 // The answer to "Are you applying to your best matches?"
 function writeAnswer(jobs) {
-  if (jobs.length < MIN_JOBS_FOR_ADVICE) {
-    return `It's too early to say. From ${MIN_JOBS_FOR_ADVICE} jobs on, you see the answer here.`;
-  }
-
   const best = jobs.filter(isBestMatch);
   const open = best.filter((job) => !isApplied(job));
+  const isEarly = jobs.length < MIN_JOBS_FOR_ADVICE;
+
+  if (best.length > 0 && open.length === 0) {
+    const praise = isEarly ? "Good start!" : "Yes, well done!";
+    return best.length === 1
+      ? `${praise} You applied to your only good or strong match.`
+      : `${praise} You applied to ${allOf(best.length)} of your good and strong matches.`;
+  }
+  if (isEarly) {
+    return `It's too early to say. From ${MIN_JOBS_FOR_ADVICE} jobs on, you see the answer here.`;
+  }
   if (best.length === 0) return "None of your jobs is a good or strong match yet.";
-  if (best.length === 1) {
-    return open.length === 0
-      ? "Yes, well done! You applied to your only good or strong match."
-      : "Not yet. You haven't applied to your only good or strong match.";
-  }
-  if (open.length === 0) {
-    return `Yes, well done! You applied to all ${best.length} good and strong matches.`;
-  }
+  if (best.length === 1) return "Not yet. You haven't applied to your only good or strong match.";
   if (open.length === best.length) {
     return `Not yet. You haven't applied to any of your ${best.length} good and strong matches.`;
   }
@@ -133,7 +135,7 @@ function createSkillAdvice(jobs, resumeText) {
     text:
       gaps.length > 0
         ? "Your jobs ask for these most often, and your resume doesn't show them yet."
-        : "No skill is missing in more than one job, so there is no clear next one. Every job still has its own tips.",
+        : "No skill is missing in more than one job, so there is no clear next one.",
     gaps,
   };
 }
