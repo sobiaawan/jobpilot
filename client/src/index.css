@@ -114,6 +114,11 @@
   @apply grid grid-cols-1 items-start gap-x-16 gap-y-12 md:grid-cols-[minmax(0,7fr)_minmax(0,3fr)];
 }
 
+/* Two parts that matter about the same. They are side by side on a laptop. */
+@utility two-parts {
+  @apply grid grid-cols-1 items-start gap-x-18 gap-y-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)];
+}
+
 @utility column-title {
   @apply border-b-2 border-ink pb-3 text-body font-bold;
 }

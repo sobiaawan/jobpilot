@@ -99,6 +99,9 @@ saved, and I can open every saved result again.
 - "Skills to learn next": the skills that are missing most often in my jobs. Different names for the
   same skill count as one, and skills in my current resume are left out.
 - No advice below 3 jobs, no average below 5 jobs, and never percentages
+- A new user without a resume: the main button is "Upload your resume", and nothing says that the
+  resume is ready
+- If I applied to all good and strong matches: a friendly sentence, and no empty list of jobs
 - The server counts everything, only from my own jobs, with automated tests
 Done when: the dashboard shows my real numbers, and it looks good with 0, 1 and many jobs.
 
