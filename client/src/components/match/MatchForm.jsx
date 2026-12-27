@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../../api/client.js'
 import { useForm } from '../../hooks/useForm.js'
@@ -38,10 +38,21 @@ const checks = {
 export function MatchForm({ resume, usage, onFailed }) {
   const [length, setLength] = useState(0)
   const navigate = useNavigate()
+  const lastCheck = useRef({})
+
+  // Trying the same text again is the same check, so the server never saves its result twice.
+  // Without HTTPS, some browsers can't create an id. Then the server does it.
+  function getCheckId(job) {
+    const text = JSON.stringify(job)
+    if (lastCheck.current.text !== text) {
+      lastCheck.current = { text, id: window.crypto.randomUUID?.() }
+    }
+    return lastCheck.current.id
+  }
 
   async function checkJob(job) {
     try {
-      const response = await api.post('/matches', job)
+      const response = await api.post('/matches', { ...job, checkId: getCheckId(job) })
       navigate(`/jobs/${response.data.application.id}`)
     } catch (error) {
       onFailed()

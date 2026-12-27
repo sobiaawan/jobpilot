@@ -1,10 +1,9 @@
+import { randomUUID } from "node:crypto";
 import { Router } from "express";
 import { z } from "zod";
-import { prisma } from "../db.js";
-import { getAiUsage, giveBackAiMatch, reserveAiMatch } from "../lib/aiLimit.js";
-import { matchResume } from "../lib/matchResume.js";
+import { getAiUsage } from "../lib/aiLimit.js";
+import { checkJob } from "../lib/checkJob.js";
 import { parseBody } from "../lib/parseBody.js";
-import { UserError } from "../lib/userError.js";
 import { requireAuth } from "../middleware/requireAuth.js";
 
 const shortText = (name) =>
@@ -15,6 +14,8 @@ const shortText = (name) =>
     .max(150, `${name} is too long. The limit is 150 characters.`);
 
 const matchSchema = z.object({
+  // The browser sends the same id if the user tries the same job again
+  checkId: z.uuid("Please reload the page and try again.").default(() => randomUUID()),
   jobTitle: shortText("Job title"),
   company: shortText("Company"),
   jobDescription: z
@@ -24,29 +25,10 @@ const matchSchema = z.object({
     .max(15_000, "The job description is too long. The limit is 15,000 characters."),
 });
 
-// Counts one match for the daily limit. If the AI didn't answer, the user gets it back.
-async function useOneMatch(userId, createMatch) {
-  const reservationId = await reserveAiMatch(userId);
-  try {
-    return await createMatch();
-  } catch (error) {
-    if (!error.didAnswer) await giveBackAiMatch(reservationId);
-    throw error;
-  }
-}
-
 async function createMatch(req, res) {
-  const { id: userId, name: userName } = req.user;
-  const job = parseBody(matchSchema, req.body);
-
-  const resume = await prisma.resume.findUnique({ where: { userId }, select: { text: true } });
-  if (!resume) throw new UserError(400, "Add your resume first. Then you can check a job.");
-
-  const application = await useOneMatch(userId, async () => {
-    const result = await matchResume({ resumeText: resume.text, userName, ...job });
-    return prisma.application.create({ data: { userId, ...job, ...result }, select: { id: true } });
-  });
-  res.status(201).json({ application }); // the browser opens it with GET /api/applications/:id
+  const { checkId: id, ...job } = parseBody(matchSchema, req.body);
+  await checkJob({ id, user: req.user, job });
+  res.status(201).json({ application: { id } }); // the browser opens GET /api/applications/:id
 }
 
 async function getUsage(req, res) {

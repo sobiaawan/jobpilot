@@ -68,6 +68,8 @@ Done when: I can upload my resume and see its text.
 - Validate the reply with zod, retry once on a bad answer, clear message for every failure
 - Limit: 10 matches per user in any 24 hours, counted in the database so a restart can't reset it.
   The page shows how many are left.
+- If the database connection drops, saving is tried again. A result is never saved twice, and a try
+  without a result because of this doesn't use up a check.
 - Match page: paste a job description + title + company, loading state, score with its reason, then
   "The job asks for" next to "Your resume says". Save the result as an Application with status "Saved".
 - Near the score: a link to the tips, and the note "AI estimate. Check the proof yourself."
