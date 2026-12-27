@@ -67,7 +67,14 @@ test("the newest job decides if a skill is still missing", () => {
   ]);
 });
 
-test("there are never more than five", () => {
-  const skills = ["AWS", "Docker", "Figma", "GraphQL", "Python", "Redis", "Rust"].map(must);
-  expect(findGaps([createJob(skills), createJob(skills)])).toHaveLength(5);
+test("there are never more than five, and skills from the resume don't take a place", () => {
+  const names = ["AWS", "Docker", "Figma", "Git", "GraphQL", "Python", "React", "Redis"];
+  const job = createJob(names.map(must));
+  expect(findGaps([job, job]).map(({ name }) => name)).toEqual([
+    "AWS",
+    "Docker",
+    "Figma",
+    "GraphQL",
+    "Python",
+  ]);
 });

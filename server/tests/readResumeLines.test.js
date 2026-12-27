@@ -78,6 +78,13 @@ describe("resumes with two columns", () => {
   });
 });
 
+test("reads about 20 pages, and leaves out the rest", () => {
+  const lines = readResumeLines(`${"Built a small app\n".repeat(4000)}The last line`);
+  expect(lines[0]).toBe("Built a small app");
+  expect(lines.join("\n").length).toBeLessThanOrEqual(60_000);
+  expect(lines).not.toContain("The last line");
+});
+
 test("a long paragraph becomes separate sentences", () => {
   const first = "I am a web developer who likes to build small and fast tools for schools and shops.";
   const second = "In my last project I used React and Node.js to help 200 students plan their week.";

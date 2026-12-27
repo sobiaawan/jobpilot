@@ -3,6 +3,8 @@
 // 2. A bullet point that wraps arrives as two or more lines.
 // This file puts the text back in reading order, with one whole bullet point per line.
 
+const MAX_LENGTH = 60_000; // about 20 full pages. We don't read more, so every answer stays fast.
+
 const BULLET_MARKS = "•●▪◦‣·∙■□►▸➢➤✓*–—\\p{Co}-"; // \p{Co}: bullets from Word's symbol fonts
 const BULLET = new RegExp(`^(?:[${BULLET_MARKS}]+\\s*|o\\s+(?=\\p{Lu}))`, "u");
 const BULLET_IN_OWN_CELL = new RegExp(`^\\s*(?:[${BULLET_MARKS}]|o)\\s*\\t\\s*`, "u");
@@ -88,6 +90,7 @@ function splitParagraph(line) {
 
 export function readResumeLines(text) {
   const rows = text
+    .slice(0, MAX_LENGTH)
     .split(/\r?\n/)
     .map((row) => row.replace(BULLET_IN_OWN_CELL, "• "))
     .map((row) => row.split("\t").map((cell) => cell.trim()));

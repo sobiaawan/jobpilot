@@ -45,17 +45,20 @@ function countSkills(jobs) {
 // "jobs" start with the newest one. A skill that the current resume shows is left out, even if
 // older results still say that it is missing.
 export function findSkillGaps(jobs, resumeText) {
-  const resumeLines = readResumeLines(resumeText);
-
-  return countSkills(jobs)
+  const missingSkills = countSkills(jobs)
     .filter(({ isStillMissing, missingCount }) => isStillMissing && missingCount >= MIN_JOBS)
-    .filter(({ name }) => findSkillLine(name, resumeLines) === -1)
     .sort(
       (a, b) =>
         b.jobCount - a.jobCount ||
         b.mustHaveCount - a.mustHaveCount ||
         a.name.localeCompare(b.name),
-    )
-    .slice(0, MAX_GAPS)
-    .map(({ name, jobCount, mustHaveCount }) => ({ name, jobCount, mustHaveCount }));
+    );
+
+  const resumeLines = readResumeLines(resumeText);
+  const gaps = [];
+  for (const { name, jobCount, mustHaveCount } of missingSkills) {
+    if (findSkillLine(name, resumeLines) === -1) gaps.push({ name, jobCount, mustHaveCount });
+    if (gaps.length === MAX_GAPS) break;
+  }
+  return gaps;
 }

@@ -93,10 +93,12 @@ function getWords(name) {
 
 const simplify = (name) => getWords(name).join("").toLowerCase();
 
-function getSkillNames(skill) {
-  const wanted = simplify(skill);
-  return SAME_SKILL.find((names) => names.some((name) => simplify(name) === wanted)) ?? [skill];
-}
+// Every name in its simple form, with all names of that skill. We build this only once,
+// because the dashboard looks up hundreds of names.
+const NAMES_OF_SKILL = new Map(
+  SAME_SKILL.flatMap((names) => names.map((name) => [simplify(name), names])),
+);
+const getSkillNames = (skill) => NAMES_OF_SKILL.get(simplify(skill)) ?? [skill];
 
 // The usual name of a skill: "JavaScript" for "JS". Other skills keep the name they have.
 export const getSkillName = (skill) => getSkillNames(skill)[0];

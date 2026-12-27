@@ -7,8 +7,6 @@ import { answerSchema, createInput, INSTRUCTIONS } from "./matchPrompt.js";
 import { readResumeLines } from "./readResumeLines.js";
 import { removeContactDetails, removePersonalDetails } from "./removeContactDetails.js";
 
-const MAX_RESUME_LENGTH = 60_000; // about 20 full pages
-
 const schema = z.toJSONSchema(answerSchema);
 
 // Asks the AI, and asks once more if the first answer has problems
@@ -36,7 +34,7 @@ async function collectFacts(texts) {
 
 // Compares a resume with a job post. Returns the score, the skills with their proof, and tips.
 export async function matchResume({ resumeText, userName, jobTitle, jobDescription }) {
-  const originalLines = readResumeLines(resumeText.slice(0, MAX_RESUME_LENGTH));
+  const originalLines = readResumeLines(resumeText);
   const facts = await collectFacts({
     jobTitle,
     jobLines: removeContactDetails(jobDescription).split(/\r?\n/),
