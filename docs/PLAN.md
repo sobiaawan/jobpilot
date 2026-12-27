@@ -90,7 +90,7 @@ Done when: pasting a job description shows a real AI match result with proof, an
 Done when: I can change a job's status with a mouse, on a phone and with only the keyboard, it is
 saved, and I can open every saved result again.
 
-## Phase 6 — Dashboard
+## Phase 6 — Dashboard ✅ DONE
 - The dashboard answers "How is it going, and what should I do next?". The Jobs page is for single jobs.
 - One sentence with my real numbers, such as "You applied to 8 jobs and 5 replied"
 - One chart: "Are you applying to your best matches?" One box for each job, filled if I applied, in
