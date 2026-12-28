@@ -138,9 +138,9 @@ Done when: the dashboard shows my real numbers, and it looks good with 0, 1 and 
 Done when: the demo works without using the AI, and a match still works when Gemini is at its limit,
 busy or too slow.
 
-## Phase 8 — Tests + CI
+## Phase 8 — Tests + CI ✅ DONE
 - GitHub Actions runs lint, build and all tests on every push and pull request. Three checks run at
-  the same time: client, server and browser.
+  the same time: client, server and browser. Together they take about 1 minute.
 - The tests on GitHub use their own temporary Postgres inside GitHub, never the real database or the
   Neon test database
 - They never use a real Gemini or Groq key, and they never call a real AI. GitHub needs no secret.
