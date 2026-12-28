@@ -170,6 +170,8 @@ Done when: the live link works.
   new demos counts all visitors together
 - [ ] Switch Gemini to the paid plan before other people use the app. Google's free plan says not to
   send personal information, and requires the paid plan for users in the EU/EEA, UK or Switzerland.
+- [ ] Measure how long Gemini takes when it isn't busy, and check if the 20 second limit is too short
+  (GEMINI_MS in server/src/lib/askAi.js)
 
 ## Allowed packages
 server: express, cors, dotenv, nodemon (dev), prisma (dev), @prisma/client, @prisma/adapter-pg (installs pg itself), bcryptjs,
