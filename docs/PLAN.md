@@ -106,8 +106,30 @@ saved, and I can open every saved result again.
 Done when: the dashboard shows my real numbers, and it looks good with 0, 1 and many jobs.
 
 ## Phase 7 — Demo mode + backup AI
-- "Try demo" mode that shows a saved example result without calling the AI
-- Groq as a backup AI provider if Gemini is at its limit (429 error), busy or too slow
+
+**Demo**
+- "Try demo" on the landing page: one click, no sign-up. It opens with a made-up resume and 12
+  made-up jobs. Their dates count back from today.
+- Each visitor gets a small temporary account with an own copy, so the rules that protect real
+  accounts also protect demos
+- "Check my match" in the demo: the visitor picks one of 3 made-up jobs, and JobPilot uses a prepared
+  answer. The real proof checks and score rules run on it. A demo never asks an AI, and the server
+  refuses an own resume or job post.
+- A bar on every page says that it is a demo and leads to "Create your account". A new account starts
+  empty.
+- No page of the demo offers something that a visitor can't do there
+- A demo ends after 2 hours. It is deleted when the visitor leaves or signs up. Every new demo first
+  deletes the ones that ended. Limits: 200 demos at once, 10 new ones per hour from one address.
+
+**Backup AI**
+- Groq answers if Gemini is at its limit, busy, too slow, not reachable or not working. Not if Gemini
+  refuses a text. GROQ_API_KEY is optional, is in server/.env and is only used in
+  server/src/lib/groq.js.
+- Its answers pass the same proof checks and score rules. One match is one check, whichever AI answers.
+- The longest wait for both AIs together is 45 seconds
+- The Match page names both AIs, with links to what they do with the text
+- Automated tests with a pretend Gemini and a pretend Groq
+
 Done when: the demo works without using the AI, and a match still works when Gemini is at its limit,
 busy or too slow.
 
@@ -134,6 +156,8 @@ Done when: the live link works.
   request can fail. Retry the connection and show a friendly message while it wakes up.
 - [ ] Move the login token from localStorage to an httpOnly cookie, which page scripts can't read.
   Include protection against other websites sending requests in the user's name.
+- [ ] Let the server see the real address of each visitor ("trust proxy" in Express), or the limit for
+  new demos counts all visitors together
 - [ ] Switch Gemini to the paid plan before other people use the app. Google's free plan says not to
   send personal information, and requires the paid plan for users in the EU/EEA, UK or Switzerland.
 
