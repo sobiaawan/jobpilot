@@ -2,8 +2,8 @@ import bcrypt from "bcryptjs";
 import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../db.js";
+import { createAuthResponse } from "../lib/authResponse.js";
 import { parseBody } from "../lib/parseBody.js";
-import { createToken } from "../lib/token.js";
 import { requireAuth } from "../middleware/requireAuth.js";
 
 const HASH_ROUNDS = 12;
@@ -36,14 +36,6 @@ const loginSchema = z.object({
   email: emailSchema,
   password: z.string("Password is required").min(1, "Password is required"),
 });
-
-// Choose what is safe to send. The password hash must never leave the server.
-function createAuthResponse(user) {
-  return {
-    token: createToken(user.id),
-    user: { id: user.id, name: user.name, email: user.email },
-  };
-}
 
 async function register(req, res) {
   const { name, email, password } = parseBody(registerSchema, req.body);

@@ -13,6 +13,7 @@ model User {
   email        String        @unique
   passwordHash String
   createdAt    DateTime      @default(now())
+  demoEndsAt   DateTime? // only demos have one. An account without it is never deleted by JobPilot
   resume       Resume?
   applications Application[]
   aiRequests   AiRequest[]

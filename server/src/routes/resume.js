@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { prisma } from "../db.js";
 import { extractPdfText } from "../lib/extractPdfText.js";
+import { refuseDemo } from "../middleware/demoRules.js";
 import { requireAuth } from "../middleware/requireAuth.js";
 import { uploadPdf } from "../middleware/uploadPdf.js";
 
@@ -34,8 +35,12 @@ async function saveResume(req, res) {
   res.json({ resume });
 }
 
+const onlyRealAccounts = refuseDemo(
+  "The demo keeps its made-up resume. Create your account to use your own.",
+);
+
 export const resumeRouter = Router();
 
 resumeRouter.use(requireAuth);
 resumeRouter.get("/", getResume);
-resumeRouter.put("/", uploadPdf, saveResume);
+resumeRouter.put("/", onlyRealAccounts, uploadPdf, saveResume);

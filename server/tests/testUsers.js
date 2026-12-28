@@ -4,6 +4,9 @@ import { createToken } from "../src/lib/token.js";
 
 const createdIds = [];
 
+// Also deletes this account at the end. For accounts that a test creates in another way.
+export const deleteAfterTests = (id) => createdIds.push(id);
+
 // "extraData" can hold more fields, such as a resume that is created together with the user
 export async function createTestUser(extraData = {}) {
   const user = await prisma.user.create({
@@ -14,7 +17,7 @@ export async function createTestUser(extraData = {}) {
       ...extraData,
     },
   });
-  createdIds.push(user.id);
+  deleteAfterTests(user.id);
   return user;
 }
 

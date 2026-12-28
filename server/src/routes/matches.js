@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getAiUsage } from "../lib/aiLimit.js";
 import { checkJob } from "../lib/checkJob.js";
 import { parseBody } from "../lib/parseBody.js";
+import { refuseDemo } from "../middleware/demoRules.js";
 import { requireAuth } from "../middleware/requireAuth.js";
 
 const shortText = (name) =>
@@ -31,6 +32,10 @@ async function createMatch(req, res) {
   res.status(201).json({ application: { id } }); // the browser opens GET /api/applications/:id
 }
 
+const onlyRealAccounts = refuseDemo(
+  "The demo only checks its own made-up jobs. Create your account to check any job.",
+);
+
 async function getUsage(req, res) {
   res.json({ usage: await getAiUsage(req.user.id) });
 }
@@ -38,5 +43,5 @@ async function getUsage(req, res) {
 export const matchesRouter = Router();
 
 matchesRouter.use(requireAuth);
-matchesRouter.post("/", createMatch);
+matchesRouter.post("/", onlyRealAccounts, createMatch);
 matchesRouter.get("/usage", getUsage);
