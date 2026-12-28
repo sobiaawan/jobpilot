@@ -17,9 +17,9 @@ describe("every prepared answer passes the proof checks for real answers", () =>
       const askAi = jest.fn(() => JSON.stringify(job.answer));
       const { matchedSkills, missingSkills, tips } = await checkJob(job, askAi);
 
-      // If anything were wrong, we would ask a second time, or leave out a skill or a tip
+      // If anything were wrong, we would ask a second time, leave out a skill, or change a tip
       expect(askAi).toHaveBeenCalledTimes(1);
-      expect(tips).toHaveLength(job.answer.tips.length);
+      expect(tips.map(({ advice }) => advice)).toEqual(job.answer.tips.map(({ advice }) => advice));
 
       const { requirements } = job.answer;
       const proven = requirements.filter(({ resume_line }) => resume_line);

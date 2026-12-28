@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { createQuoteFinder } from "./findQuote.js";
-import { changesYears, claimsMissingSkill } from "./honestTips.js";
+import { changesYears, claimsMissingSkill, createTipCleaner } from "./honestTips.js";
 import { answerSchema } from "./matchPrompt.js";
 import { isAboutRemovedDetails } from "./removedDetails.js";
 import { readLineKinds } from "./resumeSections.js";
@@ -118,7 +118,14 @@ export function createAnswerCheck({ jobLines, resumeLines, originalLines }) {
     if (goodTips.length < MIN_TIPS) {
       problems.push(...tipProblems, `Give at least ${MIN_TIPS} tips that fit this job.`);
     }
-    return goodTips.slice(0, MAX_TIPS);
+
+    // Made-up examples are only cut out. They are no reason to ask the AI again, because another
+    // answer could change the score.
+    const cleanAdvice = createTipCleaner(resumeLines, missingSkills);
+    return goodTips
+      .map((tip) => ({ ...tip, advice: cleanAdvice(tip) }))
+      .filter(({ advice }) => advice)
+      .slice(0, MAX_TIPS);
   }
 
   // Returns the facts we could prove, and the problems to send back to the AI.

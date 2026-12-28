@@ -1,8 +1,8 @@
 // Tells what kind of proof each line of a resume can be. "JavaScript, React, Git" under the
 // heading "Skills" only lists a skill. "Built a dashboard with React" shows it in use.
 
-const toWords = (text) => text.toLowerCase().match(/\p{L}+/gu) ?? [];
-const wordSet = (text) => new Set(toWords(text));
+export const toWords = (text) => text.toLowerCase().match(/\p{L}+/gu) ?? [];
+export const wordSet = (text) => new Set(toWords(text));
 
 // A heading is a short line with only these words, such as "Technical Skills & Tools"
 const SKILL_WORDS = wordSet(`skill skills skillset competence competences competency competencies
@@ -47,7 +47,8 @@ function readHeading(line) {
 const DONE = /(?:^|:\s*)(?:built|wrote|led|made|ran|won|used|taught|cut|grew|set up|\p{L}{3,}ed)\s/iu;
 const ONLY_LOOKS_DONE =
   /(?:^|:\s*)(?:advanced|applied|automated|augmented|certified|distributed|embedded|experienced|integrated|interested|linked|managed|mixed|motivated|proven|qualified|shared|skilled|supervised|trained|typed|unsupervised)\s/i;
-const showsUse = (line) => DONE.test(line) && !ONLY_LOOKS_DONE.test(line);
+export const startsWithDone = (text) => DONE.test(text);
+const showsUse = (line) => startsWithDone(line) && !ONLY_LOOKS_DONE.test(line);
 
 // "React | TypeScript | Node.js"
 function isShortList(line) {

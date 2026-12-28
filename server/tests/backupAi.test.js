@@ -100,6 +100,20 @@ describe("both AIs follow the same rules", () => {
     expect(await match()).toEqual(resultFromGemini);
   });
 
+  test("a made-up example in a tip is cut out, whichever AI wrote it", async () => {
+    const [docker, ...otherTips] = goodAnswer.tips;
+    const advice = 'If you have used Docker, add it, such as "Deployed 12 services with Docker".';
+    const answer = { ...goodAnswer, tips: [{ ...docker, advice }, ...otherTips] };
+    pretendGemini.answers(answer);
+    const resultFromGemini = await match();
+    expect(resultFromGemini.tips[0].advice).toBe("If you have used Docker, add it.");
+
+    pretendGemini.sendsError(503, "service_unavailable");
+    pretendGroq.answers(answer);
+    expect(await match()).toEqual(resultFromGemini);
+    expect(countRequests()).toEqual({ gemini: 2, groq: 1 });
+  });
+
   test("a resume line that Groq made up is no proof, and Groq is asked once more", async () => {
     const answer = changeSkills({ Docker: { resume_line: "Ran 40 Docker containers at Contoso" } });
     pretendGemini.sendsError(503, "service_unavailable");

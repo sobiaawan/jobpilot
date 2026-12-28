@@ -127,6 +127,9 @@ Done when: the dashboard shows my real numbers, and it looks good with 0, 1 and 
   server/src/lib/groq.js.
 - Its answers pass the same proof checks and score rules. One match is one check, whichever AI answers.
 - Tips keep the resume true: the server refuses a tip that claims a missing skill or changes years
+- Tips must never contain made-up experience. The server cuts out examples that the resume doesn't
+  say, and it leaves out a tip if no honest advice is left. So a match can have fewer than 3 tips.
+  This never changes the score, and it never asks the AI again.
 - The longest wait for both AIs together is 45 seconds
 - The Match page names both AIs, with links to what they do with the text. On phones, this is above
   the button, so people read it before they tap.

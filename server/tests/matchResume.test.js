@@ -217,6 +217,31 @@ describe("tips", () => {
     expect(tips).toHaveLength(3);
   });
 
+  test("a made-up example is cut out, and a true one is still shown", async () => {
+    const [docker, typeScript, react] = goodAnswer.tips;
+    const madeUp = 'If you have used Docker, add it, such as "Deployed 12 services with Docker".';
+    const trueTip = { ...react, advice: 'Start with the result, such as "used by 200 students".' };
+    pretendGemini.answers({
+      ...goodAnswer,
+      tips: [{ ...docker, advice: madeUp }, typeScript, trueTip],
+    });
+
+    const { tips } = await match();
+    expect(tips.map(({ advice }) => advice)).toEqual([
+      "If you have used Docker, add it.",
+      typeScript.advice,
+      trueTip.advice,
+    ]);
+  });
+
+  test("made-up examples never change the score or lead to another question", async () => {
+    const advice = 'Write "Led a team of 5 at Contoso".';
+    pretendGemini.answers({ ...goodAnswer, tips: goodAnswer.tips.map((tip) => ({ ...tip, advice })) });
+
+    expect(await match()).toMatchObject({ matchScore: 68, tips: [] });
+    expect(pretendGemini.sentRequests).toHaveLength(1);
+  });
+
   test("the AI is asked again if fewer than three good tips are left", async () => {
     pretendGemini.answers({ ...goodAnswer, tips: [inventedTip, ...goodAnswer.tips.slice(1)] });
     pretendGemini.answers(goodAnswer);
