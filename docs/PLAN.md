@@ -139,9 +139,20 @@ Done when: the demo works without using the AI, and a match still works when Gem
 busy or too slow.
 
 ## Phase 8 — Tests + CI
-- Jest + Supertest for the auth routes. The match routes already have tests from Phase 4.
-- GitHub Actions workflow that runs the tests on every push
-Done when: tests pass locally and on GitHub.
+- GitHub Actions runs lint, build and all tests on every push and pull request. Three checks run at
+  the same time: client, server and browser.
+- The tests on GitHub use their own temporary Postgres inside GitHub, never the real database or the
+  Neon test database
+- They never use a real Gemini or Groq key, and they never call a real AI. GitHub needs no secret.
+- One browser test (Playwright) of the most important path: open the landing page, click "Try demo",
+  check a job, see the result, move a job on the board, and leave the demo
+- New server tests, only where they are worth it: sign-up and login, resume upload, and error messages
+- Lint checks the server too
+- Without a test on purpose: look, colors and phone layout (checked by hand in Chrome), every form and
+  dialog in the browser, and how good the answers of a real AI are
+- No secrets in the whole git history
+- A small README with a "tests passing" badge, and how to run the checks. The full one comes in Phase 9.
+Done when: all checks are green on GitHub, without a real key, a real database or a real AI.
 
 ## Phase 9 — Final polish
 - Check every page against the Quality standard
@@ -172,13 +183,15 @@ Done when: the live link works.
   send personal information, and requires the paid plan for users in the EU/EEA, UK or Switzerland.
 - [ ] Measure how long Gemini takes when it isn't busy, and check if the 20 second limit is too short
   (GEMINI_MS in server/src/lib/askAi.js)
+- [ ] I have two Gemini keys: one in my Windows settings and one in server/.env. The one in Windows is
+  used. Keep only one, so it's always clear which key JobPilot uses.
 
 ## Allowed packages
 server: express, cors, dotenv, nodemon (dev), prisma (dev), @prisma/client, @prisma/adapter-pg (installs pg itself), bcryptjs,
 jsonwebtoken, multer, pdf-parse, zod, @google/genai, express-rate-limit, groq-sdk,
-jest (dev), supertest (dev)
+jest (dev), supertest (dev), eslint (dev), @eslint/js (dev), globals (dev)
 client: react-router-dom, axios, tailwindcss, @tailwindcss/vite, @dnd-kit/core,
-@dnd-kit/sortable, recharts
+@dnd-kit/sortable, recharts, @playwright/test (dev)
 Ask me before adding anything else.
 
 ## Workflow rules
