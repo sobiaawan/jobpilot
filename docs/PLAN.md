@@ -155,6 +155,10 @@ Done when: every page meets the Quality standard, and the README is ready to sho
 - Add the live link to the README
 Done when: the live link works.
 
+## Known issues
+- [ ] At 320 px, the top menu after login is about 20 px too wide: "Resume" is cut off, and the page
+  scrolls sideways. It fits from 360 px.
+
 ## Before we deploy
 - [ ] Limit login attempts with express-rate-limit, so nobody can keep guessing passwords
 - [ ] Handle Neon's wake-up delay better: the free database sleeps when idle, so the first
