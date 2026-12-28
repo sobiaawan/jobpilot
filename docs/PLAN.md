@@ -119,7 +119,7 @@ Done when: the dashboard shows my real numbers, and it looks good with 0, 1 and 
   empty.
 - No page of the demo offers something that a visitor can't do there
 - A demo ends after 2 hours. It is deleted when the visitor leaves or signs up. Every new demo first
-  deletes the ones that ended. Limits: 200 demos at once, 10 new ones per hour from one address.
+  deletes the ones that ended. Limits: about 200 demos at once, 10 new ones per hour from one address.
 
 **Backup AI**
 - Groq answers if Gemini is at its limit, busy, too slow, not reachable or not working. Not if Gemini

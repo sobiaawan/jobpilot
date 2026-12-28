@@ -7,6 +7,7 @@ const realQuery = pg.Client.prototype.query;
 
 let drops = [];
 let isDown = false;
+let silentSocket = null;
 
 // The database does its work, but we never hear about it.
 // "pg" calls a function at the end, or returns a promise if there is no such function.
@@ -33,6 +34,10 @@ pg.Client.prototype.query = function (config, ...rest) {
   if (drop?.staysDown) isDown = true;
 
   if (isDown || drop?.moment === "before") socket.destroy();
+  if (drop?.moment === "silent") {
+    socket.write = () => true; // from here on, nothing is sent, and nobody notices
+    silentSocket = socket;
+  }
   if (drop?.moment === "after") return cutAfter(this, [config, ...rest]);
   return realQuery.call(this, config, ...rest);
 };
@@ -43,8 +48,12 @@ export const COUNT_CHECK = /^INSERT INTO .*"AiRequest"/;
 export const pretendDrops = {
   before: (command) => drops.push({ command, moment: "before" }),
   after: (command) => drops.push({ command, moment: "after" }),
+  silentFrom: (command) => drops.push({ command, moment: "silent" }),
   staysDownFrom: (command) => drops.push({ command, moment: "before", staysDown: true }),
-  comesBack: () => (isDown = false),
+  comesBack() {
+    isDown = false;
+    silentSocket?.destroy();
+  },
   areUsed: () => drops.length === 0,
   reset() {
     drops = [];

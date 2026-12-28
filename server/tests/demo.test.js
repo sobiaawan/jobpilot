@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { setTimeout as wait } from "node:timers/promises";
 import { afterAll, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import request from "supertest";
 import { app } from "../src/app.js";
@@ -205,15 +206,21 @@ describe("old demos", () => {
   });
 });
 
-test("there are never too many demos, also after two clicks at the same moment", async () => {
-  await openDemo();
-  const running = await prisma.user.count({ where: { demoEndsAt: { not: null } } });
+test("if too many demos are open, the next one has to wait until one ends", async () => {
+  const visitor = await openDemo();
   const { atOnce } = demoLimits;
-  demoLimits.atOnce = running + 1;
+  demoLimits.atOnce = await prisma.user.count({ where: { demoEndsAt: { not: null } } });
 
-  const replies = await Promise.all([clickTryDemo(), clickTryDemo()]);
+  const refused = await clickTryDemo();
+  await endTimeOf(visitor);
+  const accepted = await clickTryDemo();
   demoLimits.atOnce = atOnce;
-  expect(replies.map(({ status }) => status).sort()).toEqual([201, 503]);
+
+  expect([refused.status, refused.body.error]).toEqual([
+    503,
+    "Too many demos are open right now. Please try again in a minute, or create a free account.",
+  ]);
+  expect(accepted.status).toBe(201);
 });
 
 test("a registration creates a real account without an end", async () => {
@@ -249,6 +256,17 @@ describe("if the connection to the database drops while a demo opens", () => {
     expect(pretendDrops.areUsed()).toBe(true);
     expect(status).toBe(201);
     expect(await getSavedJobs(body)).toHaveLength(12);
+  });
+
+  test("without any sign, the next visitor doesn't have to wait for it", async () => {
+    pretendDrops.silentFrom(SAVE_RESULT);
+    const firstReply = clickTryDemo().then(({ status }) => status);
+    while (!pretendDrops.areUsed()) await wait(10);
+
+    const nextReply = await clickTryDemo();
+    const isFirstOpen = await Promise.race([firstReply, "not yet"]);
+    pretendDrops.comesBack();
+    expect([nextReply.status, isFirstOpen, await firstReply]).toEqual([201, "not yet", 201]);
   });
 
   test("and stays away, the visitor sees what to do", async () => {
