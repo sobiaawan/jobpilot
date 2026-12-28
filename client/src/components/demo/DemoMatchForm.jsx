@@ -25,6 +25,17 @@ function JobChoice({ job, isChosen, onChoose }) {
   )
 }
 
+// Like the text about the AIs for a real account: above the button on phones, next to the form on
+// a laptop
+function DemoAnswers({ className }) {
+  return (
+    <p className={`text-small text-pretty text-muted ${className}`}>
+      The demo uses prepared answers, so nothing goes to an AI. The proof and the score follow the
+      same rules as for a real job.
+    </p>
+  )
+}
+
 function DemoResumeInfo({ fileName }) {
   return (
     <>
@@ -34,10 +45,7 @@ function DemoResumeInfo({ fileName }) {
       <Link to="/resume" className="inline-flex min-h-11 items-center text-link">
         Read the resume
       </Link>
-      <p className="mt-5 border-t border-line pt-5 text-small text-pretty text-muted">
-        The demo uses prepared answers, so nothing goes to an AI. The proof and the score follow the
-        same rules as for a real job.
-      </p>
+      <DemoAnswers className="mt-5 border-t border-line pt-5 max-md:hidden" />
     </>
   )
 }
@@ -81,6 +89,7 @@ export function DemoMatchForm({ demoJobs, resume }) {
             </p>
           </details>
           <div className="mt-6 space-y-6">
+            <DemoAnswers className="md:hidden" />
             {errorMessage && <Notice message={errorMessage} />}
             <Button type="submit" disabled={isSending}>
               {isSending ? 'Checking...' : 'Check my match'}

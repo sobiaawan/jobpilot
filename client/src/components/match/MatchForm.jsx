@@ -9,6 +9,7 @@ import { FormField } from '../FormField.jsx'
 import { Notice } from '../Notice.jsx'
 import { PageIntro } from '../PageIntro.jsx'
 import { ResultOutline } from '../ResultOutline.jsx'
+import { AiPrivacy } from './AiPrivacy.jsx'
 import { ChecksLeft } from './ChecksLeft.jsx'
 import { ResumeInfo } from './ResumeInfo.jsx'
 import { WaitingMessage } from './WaitingMessage.jsx'
@@ -109,6 +110,7 @@ export function MatchForm({ resume, usage, onFailed }) {
           </div>
 
           <div className="mt-6 space-y-6">
+            <AiPrivacy className="md:hidden" />
             {errorMessage && errorMessage !== usage.message && (
               <Notice message={`${errorMessage} Your text is still here.`} />
             )}

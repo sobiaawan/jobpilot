@@ -128,7 +128,8 @@ Done when: the dashboard shows my real numbers, and it looks good with 0, 1 and 
 - Its answers pass the same proof checks and score rules. One match is one check, whichever AI answers.
 - Tips keep the resume true: the server refuses a tip that claims a missing skill or changes years
 - The longest wait for both AIs together is 45 seconds
-- The Match page names both AIs, with links to what they do with the text
+- The Match page names both AIs, with links to what they do with the text. On phones, this is above
+  the button, so people read it before they tap.
 - Automated tests with a pretend Gemini and a pretend Groq
 
 Done when: the demo works without using the AI, and a match still works when Gemini is at its limit,
