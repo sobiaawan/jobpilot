@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { createQuoteFinder } from "./findQuote.js";
+import { changesYears, claimsMissingSkill } from "./honestTips.js";
 import { answerSchema } from "./matchPrompt.js";
 import { isAboutRemovedDetails } from "./removedDetails.js";
 import { readLineKinds } from "./resumeSections.js";
@@ -86,21 +87,31 @@ export function createAnswerCheck({ jobLines, resumeLines, originalLines }) {
     return { matchedSkills, missingSkills };
   }
 
-  function checkTips(tips, problems) {
+  // What is wrong with a tip, or null if it is good
+  function findTipProblem(tip, missingSkills) {
+    const { asks_for, job_phrase, resume_line, advice } = tip;
+    if (isAboutRemovedDetails(`${asks_for}. ${advice}`)) {
+      return "Don't give tips about links or contact details";
+    }
+    if (!isInJob(asks_for, job_phrase)) return `The job post doesn't say "${job_phrase}"`;
+    if (resume_line && !findInResume(resume_line)) return `The resume has no line "${resume_line}"`;
+    if (claimsMissingSkill(tip, missingSkills)) {
+      return "The resume gives no sign of this skill, so start with a small real step";
+    }
+    if (changesYears(tip, resumeLines)) return "Don't suggest years that aren't in the resume";
+    return null;
+  }
+
+  function checkTips(tips, missingSkills, problems) {
     const goodTips = [];
     const tipProblems = [];
 
-    for (const { asks_for: requirement, job_phrase, resume_line, advice } of tips) {
+    for (const tip of tips) {
+      const { asks_for: requirement, resume_line, advice } = tip;
       const place = findInResume(resume_line);
-      if (isAboutRemovedDetails(`${requirement}. ${advice}`)) {
-        tipProblems.push(`Don't give tips about links or contact details (tip: ${requirement}).`);
-      } else if (!isInJob(requirement, job_phrase)) {
-        tipProblems.push(`The job post doesn't say "${job_phrase}" (tip: ${requirement}).`);
-      } else if (resume_line && !place) {
-        tipProblems.push(`The resume has no line "${resume_line}" (tip: ${requirement}).`);
-      } else {
-        goodTips.push({ requirement, advice, resumeLine: place && readLine(place) });
-      }
+      const problem = findTipProblem(tip, missingSkills);
+      if (problem) tipProblems.push(`${problem} (tip: ${requirement}).`);
+      else goodTips.push({ requirement, advice, resumeLine: place && readLine(place) });
     }
 
     // A few bad tips don't matter if enough good ones are left
@@ -127,7 +138,7 @@ export function createAnswerCheck({ jobLines, resumeLines, originalLines }) {
     const problems = [];
     const skills = checkSkills(requirements.slice(0, MAX_SKILLS), problems);
     const hasSkills = skills.matchedSkills.length + skills.missingSkills.length > 0;
-    const goodTips = checkTips(tips, problems);
+    const goodTips = checkTips(tips, skills.missingSkills, problems);
     const facts = { isJobPost: true, ...skills, experience, education, tips: goodTips };
     return { answerText, facts: hasSkills ? facts : null, problems };
   };

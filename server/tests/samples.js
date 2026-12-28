@@ -30,7 +30,10 @@ function requirement(skill, job_phrase, resume_line, importance = "must_have") {
 }
 
 function tip(asks_for, job_phrase, resume_line = "") {
-  return { asks_for, job_phrase, resume_line, advice: `Show more ${asks_for}.` };
+  const advice = resume_line
+    ? `Show more ${asks_for}.`
+    : `Use ${asks_for} in a project. Then add a line about it.`;
+  return { asks_for, job_phrase, resume_line, advice };
 }
 
 export const goodAnswer = {

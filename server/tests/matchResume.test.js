@@ -51,8 +51,16 @@ describe("a good answer", () => {
         { name: "TypeScript", importance: "nice_to_have" },
       ],
       tips: [
-        { requirement: "Docker", advice: "Show more Docker.", resumeLine: null },
-        { requirement: "TypeScript", advice: "Show more TypeScript.", resumeLine: null },
+        {
+          requirement: "Docker",
+          advice: "Use Docker in a project. Then add a line about it.",
+          resumeLine: null,
+        },
+        {
+          requirement: "TypeScript",
+          advice: "Use TypeScript in a project. Then add a line about it.",
+          resumeLine: null,
+        },
         {
           requirement: "React",
           advice: "Show more React.",
@@ -195,6 +203,18 @@ describe("tips", () => {
     expect(tips.map(({ advice }) => advice)).not.toContain(tip.advice);
     expect(tips).toHaveLength(3);
     expect(pretendGemini.sentRequests).toHaveLength(1);
+  });
+
+  test.each([
+    ["claims a missing skill", { asks_for: "Docker", advice: "Add a line about your Docker work." }],
+    ["changes the years", { asks_for: "React", advice: 'Write "2023 – 2026" for this project.' }],
+  ])("a tip that %s is left out, because a resume must be true", async (name, change) => {
+    const tip = { ...goodAnswer.tips[0], ...change };
+    pretendGemini.answers({ ...goodAnswer, tips: [tip, ...goodAnswer.tips] });
+
+    const { tips } = await match();
+    expect(tips.map(({ advice }) => advice)).not.toContain(tip.advice);
+    expect(tips).toHaveLength(3);
   });
 
   test("the AI is asked again if fewer than three good tips are left", async () => {

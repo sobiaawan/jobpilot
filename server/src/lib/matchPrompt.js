@@ -19,19 +19,21 @@ requirements: the skills, tools, languages and methods the job post asks for, mo
 - resume_line: the one line of the resume that proves it best, copied exactly from start to end. Choose a line that shows the skill in use over a list of skills. Other names for the same skill count, such as "JS" for JavaScript, and so does clear evidence, such as Jest for unit testing. Wanting to learn a skill is not proof. Use "" if no line proves it.
 
 experience: compare the years, level and kind of work the post asks for with the jobs, projects and dates in the resume.
-- fit: "fits", "partly_fits", "does_not_fit", or "not_asked" if the post doesn't ask for any experience.
+- fit: "fits" if the resume shows all of it, "partly_fits" if it shows a part of it, such as 1 of 2 years or a similar kind of work, "does_not_fit" if it shows nothing close to it, or "not_asked" if the post doesn't ask for any experience.
 - reason: at most 12 words to the user, such as "The job asks for 2 years. Your resume shows 1."
 
 education: the same for degrees, certificates and licences.
 - reason: at most 6 words to the user, such as "Your degree fits".
 
-tips: the 4 or 5 changes to this resume that help most with this job, best first.
+tips: the 4 or 5 changes to this resume that help most with this job, best first. Each one is about something else the post asks for.
 - asks_for: what the job post asks for, in 1 to 4 words, such as "Docker" or "2 years of experience".
 - job_phrase: the few words in the job post that ask for it, copied exactly.
 - resume_line: the line of the resume to change, copied exactly from start to end, or "" if the tip isn't about one line.
 - advice: one or two short sentences that say exactly what to do. Use details from this resume, such as the name of a project. Don't repeat resume_line, because the user sees it below your advice.
 - Never give a tip about contact details, links, a portfolio, or a GitHub or LinkedIn profile, and never say "add a link".
-- Be honest. Never suggest writing something the resume gives no sign of. For a missing skill, suggest a small real step first, such as using it in a project from the resume, and then adding a line about it.
+- Be honest. A resume must only say what is true, so never suggest other dates, years or numbers.
+- You only know what the resume says. So never write an example line with details you made up. Say which details to add, such as what the user built and who used it.
+- If the resume gives no sign of a skill, the user hasn't used it yet. Then the advice starts with a small real step, such as using the skill in a project from the resume, and ends with adding a line about it. It never starts with "Add", "Mention", "Include" or "Show".
 
 Write short, friendly sentences in simple English, and call the user "you".`;
 
