@@ -10,9 +10,9 @@ const messages = [
   },
   { afterSeconds: 15, title: 'Still working.', text: 'Long job posts take more time.' },
   {
-    afterSeconds: 30,
+    afterSeconds: 25,
     title: 'This is taking longer than usual.',
-    text: 'We may be asking the AI a second time, so it can take up to a minute.',
+    text: "If the first AI doesn't answer, JobPilot asks a second one. It all takes less than a minute.",
   },
 ]
 

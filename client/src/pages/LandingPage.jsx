@@ -32,7 +32,7 @@ const facts = [
   },
   {
     title: 'Less personal data for the AI',
-    text: 'JobPilot removes your name, email, phone number and links before Google Gemini compares your resume with the job.',
+    text: 'JobPilot removes your name, email, phone number and links before an AI, Google Gemini or Groq, compares your resume with the job.',
   },
 ]
 
