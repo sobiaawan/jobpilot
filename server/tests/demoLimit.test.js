@@ -20,7 +20,7 @@ test("one internet connection can open 10 demos in an hour, and failed tries don
     429,
     {
       error:
-        "You opened 10 demos in the last hour. Please try again later, or create a free account.",
+        "Too many demos were opened from your internet connection. Please try again in an hour, or create a free account.",
     },
   ]);
 });

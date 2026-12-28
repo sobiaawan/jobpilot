@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext.js'
 import { startWithCapital } from '../../lib/format.js'
 import { Dots } from '../ResumeLine.jsx'
 import { JobLink } from './JobLink.jsx'
@@ -33,6 +34,20 @@ function SkillGap({ gap, allJobs }) {
   )
 }
 
+// What to do after learning one of the skills. The demo keeps its made-up resume.
+function ResumeLink() {
+  const { user } = useAuth()
+  const { to, text } = user.isDemo
+    ? { to: '/register', text: 'Create your account to use your own resume' }
+    : { to: '/resume', text: 'Learned one? Upload your new resume' }
+
+  return (
+    <Link to={to} className="inline-flex min-h-11 items-center text-link">
+      {text}
+    </Link>
+  )
+}
+
 // The skills that are missing most often. Without a clear one, the newest job has tips.
 export function SkillGaps({ text, gaps, allJobs, newestJob }) {
   return (
@@ -45,9 +60,7 @@ export function SkillGaps({ text, gaps, allJobs, newestJob }) {
               <SkillGap key={gap.name} gap={gap} allJobs={allJobs} />
             ))}
           </ol>
-          <Link to="/resume" className="inline-flex min-h-11 items-center text-link">
-            Learned one? Upload your new resume
-          </Link>
+          <ResumeLink />
         </>
       ) : (
         <div className="border-t-2 border-ink pt-3.5">

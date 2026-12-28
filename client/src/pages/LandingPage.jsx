@@ -1,4 +1,6 @@
-import { ButtonLink } from '../components/Button.jsx'
+import { ButtonLink, ButtonRow } from '../components/Button.jsx'
+import { StartDemo } from '../components/demo/StartDemo.jsx'
+import { Bar } from '../components/Outline.jsx'
 import { PageIntro } from '../components/PageIntro.jsx'
 import { ServerStatus } from '../components/ServerStatus.jsx'
 import { SkillList } from '../components/SkillList.jsx'
@@ -36,9 +38,42 @@ const facts = [
   },
 ]
 
-export function LandingPage() {
-  const { user } = useAuth()
+// Visitors can look around first. Someone with an account never sees "Try demo", because a demo
+// would log them out.
+function FirstStep() {
+  const { user, isLoading } = useAuth()
 
+  if (isLoading) {
+    return (
+      <ButtonRow>
+        <Bar width="15rem" height="3.25rem" />
+      </ButtonRow>
+    )
+  }
+  if (!user) {
+    return (
+      <StartDemo buttonText="Try demo">
+        <p className="mt-3.5 text-small text-pretty text-muted">
+          The demo needs no sign-up. It opens with a made-up resume and 12 made-up jobs.
+        </p>
+      </StartDemo>
+    )
+  }
+  return (
+    <ButtonRow>
+      <ButtonLink to="/dashboard">
+        {user.isDemo ? 'Back to the demo' : 'Go to your dashboard'}
+      </ButtonLink>
+      {user.isDemo && (
+        <ButtonLink to="/register" kind="quiet">
+          Create your account
+        </ButtonLink>
+      )}
+    </ButtonRow>
+  )
+}
+
+export function LandingPage() {
   return (
     <>
       <PageIntro
@@ -48,13 +83,7 @@ export function LandingPage() {
         Paste a job post. For every skill it asks for, JobPilot shows the line in your resume that
         proves it, or that nothing does yet.
       </PageIntro>
-      <div className="mt-8">
-        {user ? (
-          <ButtonLink to="/dashboard">Go to your dashboard</ButtonLink>
-        ) : (
-          <ButtonLink to="/register">Create your account</ButtonLink>
-        )}
-      </div>
+      <FirstStep />
 
       <section aria-labelledby="example" className="mt-16">
         <h2 id="example" className="mb-6 text-section">

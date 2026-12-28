@@ -8,17 +8,21 @@ const linksForVisitors = [
   { to: '/register', name: 'Create an account' },
 ]
 const linksForUsers = [{ to: '/dashboard', name: 'Go to your dashboard' }]
+const linksForDemo = [{ to: '/dashboard', name: 'Back to the demo' }]
 
-// The frame of the pages that everyone can see
-export function PublicLayout() {
+function getLinks(user) {
+  if (!user) return linksForVisitors
+  return user.isDemo ? linksForDemo : linksForUsers
+}
+
+// The frame of the pages that everyone can see. The page is "children", or shows in <Outlet />.
+export function PublicLayout({ children = <Outlet /> }) {
   const { user } = useAuth()
 
   return (
     <>
-      <Header homePath="/" links={user ? linksForUsers : linksForVisitors} />
-      <PageContent>
-        <Outlet />
-      </PageContent>
+      <Header homePath="/" links={getLinks(user)} />
+      <PageContent>{children}</PageContent>
     </>
   )
 }

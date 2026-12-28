@@ -23,7 +23,7 @@ async function endDemo(req, res) {
 }
 
 async function listJobsToCheck(req, res) {
-  res.json({ jobs: await findJobsToCheck(req.user.id) });
+  res.json({ demoJobs: await findJobsToCheck(req.user.id) });
 }
 
 async function createMatch(req, res) {

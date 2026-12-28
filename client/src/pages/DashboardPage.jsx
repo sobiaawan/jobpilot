@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ButtonLink } from '../components/Button.jsx'
+import { CheckJobButton } from '../components/CheckJobButton.jsx'
 import { BestMatches } from '../components/dashboard/BestMatches.jsx'
 import { DashboardOutline } from '../components/dashboard/DashboardOutline.jsx'
 import { SkillGaps } from '../components/dashboard/SkillGaps.jsx'
@@ -9,9 +10,6 @@ import { PageIntro } from '../components/PageIntro.jsx'
 import { GapLine } from '../components/ResumeLine.jsx'
 import { useAuth } from '../context/AuthContext.js'
 import { useServerData } from '../hooks/useServerData.js'
-
-// The server decides what to do next. These are the pages for it.
-const nextPages = { 'upload-resume': '/resume', 'check-job': '/match' }
 
 // Before the first job: what will be here later
 function NothingYet({ children }) {
@@ -25,7 +23,10 @@ function NothingYet({ children }) {
 
 export function DashboardPage() {
   const { user } = useAuth()
-  const { status, data, errorMessage, reload } = useServerData('/dashboard')
+  const { status, data, errorMessage, reload } = useServerData(
+    '/dashboard',
+    user.isDemo && '/demo/jobs',
+  )
 
   if (status === 'loading') {
     return (
@@ -52,7 +53,11 @@ export function DashboardPage() {
         {text}
       </PageIntro>
       <div className="mt-8 flex flex-wrap items-center gap-x-6.5 gap-y-2">
-        <ButtonLink to={nextPages[nextStep.action]}>{nextStep.text}</ButtonLink>
+        {nextStep.action === 'check-job' ? (
+          <CheckJobButton demoJobs={data.demoJobs}>{nextStep.text}</CheckJobButton>
+        ) : (
+          <ButtonLink to="/resume">{nextStep.text}</ButtonLink>
+        )}
         {hasJobs && (
           <Link to="/jobs" className="inline-flex min-h-11 items-center text-link">
             Open your jobs

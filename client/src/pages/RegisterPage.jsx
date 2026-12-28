@@ -17,12 +17,15 @@ const fields = [
 ]
 
 export function RegisterPage() {
-  const { register } = useAuth()
+  const { user, register } = useAuth()
+  const intro = user?.isDemo
+    ? 'Your account starts empty, without the made\u2011up jobs.' // a hyphen that never ends a line
+    : 'Then add your resume and check your first job.'
 
   return (
     <AuthForm
       title="Create your account"
-      intro="Then add your resume and check your first job. All you need is your resume as a PDF."
+      intro={`${intro} All you need is your resume as a PDF.`}
       fields={fields}
       buttonText="Create account"
       sendingText="Creating your account..."

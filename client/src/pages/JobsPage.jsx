@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { ButtonLink } from '../components/Button.jsx'
+import { CheckJobButton } from '../components/CheckJobButton.jsx'
 import { BoardMessage } from '../components/jobs/BoardMessage.jsx'
 import { BoardOutline } from '../components/jobs/BoardOutline.jsx'
 import { EmptyBoard } from '../components/jobs/EmptyBoard.jsx'
@@ -8,10 +8,11 @@ import { JobBoard } from '../components/jobs/JobBoard.jsx'
 import { LoadError } from '../components/LoadError.jsx'
 import { PageOutline } from '../components/Outline.jsx'
 import { PageIntro } from '../components/PageIntro.jsx'
+import { useAuth } from '../context/AuthContext.js'
 import { useJobMoves } from '../hooks/useJobMoves.js'
 import { useServerData } from '../hooks/useServerData.js'
 
-function Board({ savedJobs, onSaved, onFailed, onMessage }) {
+function Board({ savedJobs, demoJobs, onSaved, onFailed, onMessage }) {
   const { jobs, moveJob } = useJobMoves({ savedJobs, onSaved, onFailed, onMessage })
 
   return (
@@ -26,7 +27,7 @@ function Board({ savedJobs, onSaved, onFailed, onMessage }) {
             green line means your resume proves more of the job.
           </PageIntro>
         </div>
-        <ButtonLink to="/match">Check a new job</ButtonLink>
+        <CheckJobButton demoJobs={demoJobs}>Check a new job</CheckJobButton>
       </div>
       <JobBoard jobs={jobs} onMove={moveJob} />
     </>
@@ -34,7 +35,11 @@ function Board({ savedJobs, onSaved, onFailed, onMessage }) {
 }
 
 export function JobsPage() {
-  const { status, data, errorMessage, reload, updateData } = useServerData('/applications')
+  const { user } = useAuth()
+  const { status, data, errorMessage, reload, updateData } = useServerData(
+    '/applications',
+    user.isDemo && '/demo/jobs',
+  )
   const { deletedJob } = useLocation().state ?? {}
   const [message, setMessage] = useState(deletedJob ? { text: `${deletedJob} is deleted.` } : null)
   const closeMessage = useCallback(() => setMessage(null), [])
@@ -56,7 +61,8 @@ export function JobsPage() {
   }
 
   const replaceJob = (changed) =>
-    updateData(({ applications }) => ({
+    updateData(({ applications, ...rest }) => ({
+      ...rest,
       applications: applications.map((job) =>
         job.id === changed.id ? { ...job, ...changed } : job,
       ),
@@ -69,6 +75,7 @@ export function JobsPage() {
       ) : (
         <Board
           savedJobs={data.applications}
+          demoJobs={data.demoJobs}
           onSaved={replaceJob}
           onFailed={reload}
           onMessage={setMessage}

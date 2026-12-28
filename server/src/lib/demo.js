@@ -10,11 +10,13 @@ import { UserError } from "./userError.js";
 const DEMO_MS = 2 * 60 * 60 * 1000;
 export const demoLimits = { atOnce: 200 }; // the tests use a smaller number
 
+const TRY_LATER = "Please try again in a minute, or create a free account.";
+
 async function saveDemo(database, applications) {
   await database.user.deleteMany({ where: { demoEndsAt: { lte: new Date() } } });
   const running = await database.user.count({ where: { demoEndsAt: { not: null } } });
   if (running >= demoLimits.atOnce) {
-    throw new UserError(503, "Too many demos are open right now. Please try again in a minute.");
+    throw new UserError(503, `Too many demos are open right now. ${TRY_LATER}`);
   }
 
   return database.user.create({
@@ -33,13 +35,13 @@ async function saveDemo(database, applications) {
 // create a second one, and the first one is deleted when its time is over.
 export async function createDemo() {
   const applications = await createBoardJobs();
-  return retryDatabase(() =>
+  const openDemo = () =>
     prisma.$transaction(async (database) => {
       // Two new demos at the same moment have to take turns, or both could be the last one
       await database.$executeRaw`SELECT pg_advisory_xact_lock(200)`;
       return saveDemo(database, applications);
-    }),
-  );
+    });
+  return retryDatabase(openDemo, `The demo couldn't open. ${TRY_LATER}`);
 }
 
 export function deleteDemo(userId) {

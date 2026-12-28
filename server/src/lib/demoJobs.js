@@ -54,7 +54,7 @@ export async function checkDemoJob(userId, jobId) {
   const id = randomUUID();
   const application = { id, userId, ...(await checkMadeUpJob(jobsToCheck[jobId])) };
 
-  return retryDatabase(async () => {
+  const saveOnce = async () => {
     const savedBefore = await prisma.application.findFirst({
       where: { userId, company: application.company },
       select: { id: true },
@@ -63,5 +63,6 @@ export async function checkDemoJob(userId, jobId) {
 
     await prisma.application.createMany({ data: [application], skipDuplicates: true });
     return id;
-  });
+  };
+  return retryDatabase(saveOnce, "We couldn't save the result. Please try again in a minute.");
 }

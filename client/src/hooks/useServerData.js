@@ -7,11 +7,12 @@ async function fetchAll(paths) {
 }
 
 // Loads what a page needs when it opens, such as useServerData('/resume', '/matches/usage').
+// A path can also be false, to leave it out.
 // "status" is loading, ready, failed, or missing if the server doesn't have it.
 export function useServerData(...paths) {
   const [result, setResult] = useState({ status: 'loading' })
   const [attempt, setAttempt] = useState(1)
-  const allPaths = paths.join(' ')
+  const allPaths = paths.filter(Boolean).join(' ')
 
   useEffect(() => {
     // A late reply must not change anything after the user left the page

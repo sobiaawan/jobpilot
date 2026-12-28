@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import { api, getErrorMessage } from '../api/client.js'
+import { DemoResume } from '../components/demo/DemoResume.jsx'
 import { LoadError } from '../components/LoadError.jsx'
 import { Notice } from '../components/Notice.jsx'
 import { PageOutline } from '../components/Outline.jsx'
 import { PageIntro } from '../components/PageIntro.jsx'
+import { ResumeText } from '../components/ResumeText.jsx'
 import { ResumeUploadButton } from '../components/ResumeUploadButton.jsx'
+import { useAuth } from '../context/AuthContext.js'
 import { useServerData } from '../hooks/useServerData.js'
 import { formatDate } from '../lib/format.js'
 
@@ -15,23 +18,8 @@ async function sendFile(file) {
   return response.data
 }
 
-function ResumeText({ text }) {
-  return (
-    <section>
-      <h2 className="column-title">What JobPilot reads</h2>
-      <div
-        tabIndex={0}
-        role="region"
-        aria-label="Text of your resume"
-        className="max-h-[34rem] overflow-y-auto border-b border-line py-5 pr-4 font-resume text-small leading-[1.7] wrap-break-word whitespace-pre-wrap"
-      >
-        {text}
-      </div>
-    </section>
-  )
-}
-
 export function ResumePage() {
+  const { user } = useAuth()
   const { status, data, errorMessage, reload, updateData } = useServerData('/resume')
   const [isUploading, setIsUploading] = useState(false)
   const [notice, setNotice] = useState(null) // what happened to the last upload
@@ -65,6 +53,8 @@ export function ResumePage() {
   }
 
   const { resume } = data
+  if (user.isDemo) return <DemoResume resume={resume} />
+
   const upload = (
     <div className="space-y-5">
       <ResumeUploadButton

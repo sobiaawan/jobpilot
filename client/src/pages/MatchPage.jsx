@@ -1,9 +1,11 @@
 import { ButtonLink } from '../components/Button.jsx'
+import { DemoMatch } from '../components/demo/DemoMatch.jsx'
 import { LoadError } from '../components/LoadError.jsx'
 import { MatchForm } from '../components/match/MatchForm.jsx'
 import { PageOutline } from '../components/Outline.jsx'
 import { PageIntro } from '../components/PageIntro.jsx'
 import { SkillList } from '../components/SkillList.jsx'
+import { useAuth } from '../context/AuthContext.js'
 import { useServerData } from '../hooks/useServerData.js'
 
 function MissingResume() {
@@ -22,7 +24,11 @@ function MissingResume() {
 }
 
 export function MatchPage() {
-  const { status, data, errorMessage, reload } = useServerData('/resume', '/matches/usage')
+  const { user } = useAuth()
+  const { status, data, errorMessage, reload } = useServerData(
+    '/resume',
+    user.isDemo ? '/demo/jobs' : '/matches/usage',
+  )
 
   if (status === 'loading') return <PageOutline />
   if (status === 'failed') {
@@ -34,7 +40,8 @@ export function MatchPage() {
     )
   }
 
-  const { resume, usage } = data
+  const { resume, usage, demoJobs } = data
+  if (user.isDemo) return <DemoMatch demoJobs={demoJobs} resume={resume} />
   if (!resume) return <MissingResume />
   return <MatchForm resume={resume} usage={usage} onFailed={reload} />
 }

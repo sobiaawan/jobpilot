@@ -12,6 +12,8 @@ export const limitNewDemos = rateLimit({
   standardHeaders: "draft-8",
   legacyHeaders: false,
   message: {
-    error: `You opened ${MAX_NEW_DEMOS} demos in the last hour. Please try again later, or create a free account.`,
+    // Not "you", because several people can share one connection
+    error:
+      "Too many demos were opened from your internet connection. Please try again in an hour, or create a free account.",
   },
 });

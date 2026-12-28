@@ -42,7 +42,7 @@ const checkDemoJob = (visitor, jobId) => send(visitor, "post", "/api/demo/matche
 
 async function getJobsToCheck(visitor) {
   const { body } = await send(visitor, "get", "/api/demo/jobs");
-  return body.jobs.map(({ id }) => id);
+  return body.demoJobs.map(({ id }) => id);
 }
 
 const DEMO_ENDED = [401, { error: "Your demo has ended.", demoHasEnded: true }];
@@ -241,11 +241,25 @@ test("nobody can log in to a demo with a password", async () => {
   expect(replies.map(({ status }) => status)).toEqual([400, 401, 401, 401]);
 });
 
-test("if the connection drops while a demo opens, the visitor still gets a complete one", async () => {
-  pretendDrops.before(SAVE_RESULT);
+describe("if the connection to the database drops while a demo opens", () => {
+  test("once, the visitor still gets a complete demo", async () => {
+    pretendDrops.before(SAVE_RESULT);
 
-  const { status, body } = await clickTryDemo();
-  expect(pretendDrops.areUsed()).toBe(true);
-  expect(status).toBe(201);
-  expect(await getSavedJobs(body)).toHaveLength(12);
+    const { status, body } = await clickTryDemo();
+    expect(pretendDrops.areUsed()).toBe(true);
+    expect(status).toBe(201);
+    expect(await getSavedJobs(body)).toHaveLength(12);
+  });
+
+  test("and stays away, the visitor sees what to do", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    pretendDrops.staysDownFrom(SAVE_RESULT);
+
+    const { status, body } = await clickTryDemo();
+    pretendDrops.comesBack();
+    expect([status, body.error]).toEqual([
+      503,
+      "The demo couldn't open. Please try again in a minute, or create a free account.",
+    ]);
+  });
 });

@@ -20,8 +20,9 @@ export function AuthForm({ title, intro, fields, buttonText, sendingText, onSubm
 
   if (isLoading) return <PageOutline />
 
-  // Also runs right after a successful login or registration
-  if (user) return <Navigate to="/dashboard" replace />
+  // Also runs right after a successful login or registration. A visitor in the demo has no real
+  // account yet, so the form is there for them too.
+  if (user && !user.isDemo) return <Navigate to="/dashboard" replace />
 
   return (
     <>

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ButtonLink } from '../components/Button.jsx'
+import { CheckJobButton } from '../components/CheckJobButton.jsx'
 import { Icon } from '../components/Icon.jsx'
 import { DeleteJob } from '../components/job/DeleteJob.jsx'
 import { JobTracker } from '../components/job/JobTracker.jsx'
@@ -12,6 +13,7 @@ import { LoadError } from '../components/LoadError.jsx'
 import { PageOutline } from '../components/Outline.jsx'
 import { PageIntro } from '../components/PageIntro.jsx'
 import { ResultOutline } from '../components/ResultOutline.jsx'
+import { useAuth } from '../context/AuthContext.js'
 import { useServerData } from '../hooks/useServerData.js'
 import { useTabTitle } from '../hooks/useTabTitle.js'
 
@@ -37,7 +39,7 @@ function MissingJob() {
   )
 }
 
-function SavedJob({ job, onSaved }) {
+function SavedJob({ job, demoJobs, onSaved }) {
   const heading = useRef(null)
   useTabTitle(`${job.jobTitle}, ${job.company}`)
 
@@ -62,7 +64,7 @@ function SavedJob({ job, onSaved }) {
             <TipList tips={job.tips} />
           </section>
           <details className="mt-12 border-y border-line">
-            <summary className="cursor-pointer py-4 font-semibold">The job post you pasted</summary>
+            <summary className="cursor-pointer py-4 font-semibold">The job post</summary>
             <p className="max-w-[38em] pb-5 wrap-break-word whitespace-pre-wrap">
               {job.jobDescription}
             </p>
@@ -87,7 +89,7 @@ function SavedJob({ job, onSaved }) {
         </section>
 
         <div>
-          <ButtonLink to="/match">Check another job</ButtonLink>
+          <CheckJobButton demoJobs={demoJobs}>Check another job</CheckJobButton>
         </div>
       </div>
     </>
@@ -96,7 +98,11 @@ function SavedJob({ job, onSaved }) {
 
 export function JobPage() {
   const { id } = useParams()
-  const { status, data, errorMessage, reload, updateData } = useServerData(`/applications/${id}`)
+  const { user } = useAuth()
+  const { status, data, errorMessage, reload, updateData } = useServerData(
+    `/applications/${id}`,
+    user.isDemo && '/demo/jobs',
+  )
 
   if (status === 'loading') {
     return (
@@ -115,12 +121,18 @@ export function JobPage() {
     )
   }
 
-  const { application } = data
+  const { application, demoJobs } = data
   return (
     <SavedJob
       key={application.id}
       job={application}
-      onSaved={(change) => updateData(() => ({ application: { ...application, ...change } }))}
+      demoJobs={demoJobs}
+      onSaved={(change) =>
+        updateData((current) => ({
+          ...current,
+          application: { ...current.application, ...change },
+        }))
+      }
     />
   )
 }

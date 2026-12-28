@@ -22,6 +22,11 @@ export function Button({ type = 'button', kind = 'main', disabled = false, ...pr
 }
 
 // Looks like a button, but opens a page
-export function ButtonLink(props) {
-  return <Link className={`${style} ${kinds.main}`} {...props} />
+export function ButtonLink({ kind = 'main', ...props }) {
+  return <Link className={`${style} ${kinds[kind]}`} {...props} />
+}
+
+// The buttons below the title of a page. On phones, they are below each other.
+export function ButtonRow({ children }) {
+  return <div className="mt-8 flex flex-wrap gap-x-4 gap-y-3">{children}</div>
 }
