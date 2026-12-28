@@ -4,7 +4,7 @@ import { afterAll, beforeEach, expect, jest, test } from "@jest/globals";
 import { retryTimes } from "../src/lib/retryDatabase.js";
 import { checkJob, createUserWithResume, getMatchesLeft, getSavedJobs, job } from "./api.js";
 import { COUNT_CHECK, pretendDrops, SAVE_RESULT } from "./pretendDrops.js";
-import { pretendGemini, sentRequests } from "./pretendGemini.js";
+import { pretendGemini, resetAis } from "./pretendAi.js";
 import { goodAnswer } from "./samples.js";
 import { deleteTestUsers } from "./testUsers.js";
 
@@ -16,7 +16,7 @@ const CONNECTION_LOST = {
 };
 
 beforeEach(() => {
-  pretendGemini.reset();
+  resetAis();
   pretendDrops.reset();
   jest.spyOn(console, "warn").mockImplementation(() => {});
   jest.spyOn(console, "error").mockImplementation(() => {});
@@ -43,7 +43,7 @@ test.each([
   expect(status).toBe(201);
   expect((await getSavedJobs(user))[0].id).toBe(body.application.id);
   await expectOneResult(user);
-  expect(sentRequests).toHaveLength(1);
+  expect(pretendGemini.sentRequests).toHaveLength(1);
 });
 
 test("the last check of the day still works if the connection drops after it was counted", async () => {
@@ -76,7 +76,7 @@ test("if the database is away before the AI is asked, no AI request is wasted", 
 
   const { status, body } = await checkJob(user);
   expect([status, body]).toEqual([503, CONNECTION_LOST]);
-  expect(sentRequests).toHaveLength(0);
+  expect(pretendGemini.sentRequests).toHaveLength(0);
 
   pretendDrops.comesBack();
   expect(await getMatchesLeft(user)).toBe(10);
@@ -91,7 +91,7 @@ test("trying the same check again opens the saved result", async () => {
   const second = await checkJob(user, sameCheck);
   expect([second.status, second.body]).toEqual([201, first.body]);
   await expectOneResult(user);
-  expect(sentRequests).toHaveLength(1);
+  expect(pretendGemini.sentRequests).toHaveLength(1);
 });
 
 test("the same check twice at the same moment asks the AI once", async () => {
@@ -102,7 +102,7 @@ test("the same check twice at the same moment asks the AI once", async () => {
   const replies = await Promise.all([checkJob(user, sameCheck), checkJob(user, sameCheck)]);
   expect(replies.map(({ status }) => status)).toEqual([201, 201]);
   await expectOneResult(user);
-  expect(sentRequests).toHaveLength(1);
+  expect(pretendGemini.sentRequests).toHaveLength(1);
 });
 
 test("the same check can't open the result of another user", async () => {

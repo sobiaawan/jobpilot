@@ -4,8 +4,9 @@ import "dotenv/config";
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
 process.env.JWT_SECRET = "secret-for-tests";
 process.env.GEMINI_API_KEY = "pretend-gemini-key";
+process.env.GROQ_API_KEY = ""; // never the real key
 
-// A test must never reach the real Google. pretendGemini.js answers in its place.
+// A test must never reach a real AI. pretendAi.js answers in its place.
 globalThis.fetch = () => {
-  throw new Error("Tests can't use the internet. Import pretendGemini.js instead.");
+  throw new Error("Tests can't use the internet. Import pretendAi.js instead.");
 };

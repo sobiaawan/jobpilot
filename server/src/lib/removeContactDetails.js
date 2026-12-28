@@ -1,4 +1,4 @@
-// Removes personal details before a text is sent to Google. The rest of the text stays the same.
+// Removes personal details before a text is sent to an AI. The rest of the text stays the same.
 
 const EMAIL = /[\w.+'-]{1,64}@[\w-]+(?:\.[\w-]+)+/g;
 const WEB_ADDRESS = /\b(?:https?:\/\/|www\.)\S+/gi;

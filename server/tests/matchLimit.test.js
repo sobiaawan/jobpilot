@@ -1,11 +1,11 @@
 import { afterAll, beforeEach, expect, jest, test } from "@jest/globals";
 import { checkJob, createUserWithResume, getMatchesLeft, getSavedJobs } from "./api.js";
-import { pretendGemini, sentRequests } from "./pretendGemini.js";
+import { addGroqKey, pretendGemini, pretendGroq, resetAis } from "./pretendAi.js";
 import { goodAnswer } from "./samples.js";
 import { deleteTestUsers } from "./testUsers.js";
 
 beforeEach(() => {
-  pretendGemini.reset();
+  resetAis();
   jest.spyOn(console, "warn").mockImplementation(() => {});
 });
 afterAll(deleteTestUsers);
@@ -16,7 +16,7 @@ test("the 11th match is refused before the AI is asked", async () => {
   const { status, body } = await checkJob(user);
   expect(status).toBe(429);
   expect(body.error).toMatch(/^You have used your 10 checks for today\. You can try again in /);
-  expect(sentRequests).toHaveLength(0);
+  expect(pretendGemini.sentRequests).toHaveLength(0);
 });
 
 test("a try doesn't count if Google didn't answer", async () => {
@@ -40,4 +40,30 @@ test("a try counts if Google did the work, but nothing is saved", async () => {
 
   expect(await getMatchesLeft(user)).toBe(9);
   expect(await getSavedJobs(user)).toEqual([]);
+});
+
+test("a match uses one check, even if both AIs were asked", async () => {
+  addGroqKey();
+  const user = await createUserWithResume();
+  pretendGemini.sendsError(503, "service_unavailable");
+  pretendGroq.answers(goodAnswer);
+
+  expect((await checkJob(user)).status).toBe(201);
+  expect(pretendGroq.sentRequests).toHaveLength(1);
+  expect(await getMatchesLeft(user)).toBe(9);
+  expect(await getSavedJobs(user)).toHaveLength(1);
+});
+
+test("the check comes back if both AIs can't answer", async () => {
+  addGroqKey();
+  const user = await createUserWithResume();
+  pretendGemini.sendsError(429, "quota_exceeded");
+  pretendGroq.sendsError(429, "rate_limit_exceeded", "Limit reached on requests per minute");
+
+  const { status, body } = await checkJob(user);
+  expect(status).toBe(503);
+  expect(body).toEqual({
+    error: "The AI is busy right now. Please wait a minute and try again.",
+  });
+  expect(await getMatchesLeft(user)).toBe(10);
 });

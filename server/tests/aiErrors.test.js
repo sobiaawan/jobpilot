@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { matchResume } from "../src/lib/matchResume.js";
-import { pretendGemini, sentRequests } from "./pretendGemini.js";
+import { getWaitedSeconds, pretendGemini, resetAis } from "./pretendAi.js";
 import { goodAnswer, job, resumeText } from "./samples.js";
 
 const messages = {
@@ -17,7 +17,7 @@ const messages = {
 let logs;
 
 beforeEach(() => {
-  pretendGemini.reset();
+  resetAis();
   logs = ["warn", "error"].map((name) => jest.spyOn(console, name).mockImplementation(() => {}));
 });
 
@@ -72,16 +72,21 @@ test("a try only counts if Google did the work", async () => {
   expect(await getError()).toMatchObject({ didAnswer: false });
 });
 
-test("we wait 30 seconds, not longer", async () => {
+test("without a backup AI, we wait 30 seconds for an answer, and 45 seconds in total", async () => {
   pretendGemini.keepsUsWaiting();
   await getError();
-  expect(AbortSignal.timeout).toHaveBeenCalledWith(30_000);
+  expect(getWaitedSeconds()).toBe(30);
+
+  pretendGemini.answersAfter(29, { score: 100 });
+  pretendGemini.keepsUsWaiting();
+  await getError();
+  expect(getWaitedSeconds()).toBe(30 + 45);
 });
 
 test("JobPilot never asks again by itself when Google is busy", async () => {
   pretendGemini.sendsError(429, "rate_limit_exceeded");
   await getError();
-  expect(sentRequests).toHaveLength(1);
+  expect(pretendGemini.sentRequests).toHaveLength(1);
 });
 
 describe("secrets", () => {

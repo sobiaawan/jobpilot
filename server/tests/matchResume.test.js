@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { matchResume } from "../src/lib/matchResume.js";
-import { pretendGemini, sentRequests } from "./pretendGemini.js";
+import { pretendGemini, resetAis } from "./pretendAi.js";
 import { changeSkills, goodAnswer, job, jobDescription, resumeText } from "./samples.js";
 
 const match = (changes) => matchResume({ ...job, resumeText, ...changes });
 const getNames = (skills) => skills.map(({ name }) => name);
 
 beforeEach(() => {
-  pretendGemini.reset();
+  resetAis();
   jest.spyOn(console, "warn").mockImplementation(() => {});
 });
 
@@ -60,14 +60,14 @@ describe("a good answer", () => {
         },
       ],
     });
-    expect(sentRequests).toHaveLength(1);
+    expect(pretendGemini.sentRequests).toHaveLength(1);
   });
 
   test("is asked for without personal details, and Google is told not to store it", async () => {
     pretendGemini.answers(goodAnswer);
     await match();
 
-    const [request] = sentRequests;
+    const [request] = pretendGemini.sentRequests;
     expect(request.store).toBe(false);
     expect(request.input).toContain("Built a React dashboard used by 200 students");
     expect(request.input).toContain("2 years of experience with React and modern JavaScript");
@@ -81,7 +81,7 @@ describe("proof from the resume", () => {
 
     const { matchedSkills } = await match();
     expect(matchedSkills[0].resumeLine).toBe("Built a React dashboard used by 200 students");
-    expect(sentRequests).toHaveLength(1);
+    expect(pretendGemini.sentRequests).toHaveLength(1);
   });
 
   test("an invented line never counts", async () => {
@@ -104,7 +104,7 @@ describe("proof from the resume", () => {
       resumeLine: "JS, HTML, CSS, Git",
       isOnlyListed: true,
     });
-    expect(sentRequests).toHaveLength(1);
+    expect(pretendGemini.sentRequests).toHaveLength(1);
   });
 
   test("a line that shows the skill in use is chosen over the skills list", async () => {
@@ -176,7 +176,7 @@ describe("tips", () => {
 
     const { tips } = await match();
     expect(tips.map(({ requirement }) => requirement)).toEqual(["Docker", "TypeScript", "React"]);
-    expect(sentRequests).toHaveLength(1);
+    expect(pretendGemini.sentRequests).toHaveLength(1);
   });
 
   test("a tip about an invented resume line is left out", async () => {
@@ -194,7 +194,7 @@ describe("tips", () => {
     const { tips } = await match();
     expect(tips.map(({ advice }) => advice)).not.toContain(tip.advice);
     expect(tips).toHaveLength(3);
-    expect(sentRequests).toHaveLength(1);
+    expect(pretendGemini.sentRequests).toHaveLength(1);
   });
 
   test("the AI is asked again if fewer than three good tips are left", async () => {
@@ -203,7 +203,7 @@ describe("tips", () => {
 
     const { tips } = await match();
     expect(tips).toHaveLength(3);
-    expect(sentRequests).toHaveLength(2);
+    expect(pretendGemini.sentRequests).toHaveLength(2);
   });
 
   test("there are never more than five", async () => {
@@ -220,8 +220,8 @@ describe("the one retry", () => {
     pretendGemini.answers(goodAnswer);
 
     expect((await match()).matchScore).toBe(68);
-    expect(sentRequests).toHaveLength(2);
-    expect(sentRequests[1].input).toContain('The resume has no line "Ran 40 Docker containers"');
+    expect(pretendGemini.sentRequests).toHaveLength(2);
+    expect(pretendGemini.sentRequests[1].input).toContain('The resume has no line "Ran 40 Docker containers"');
   });
 
   test.each([
@@ -233,7 +233,7 @@ describe("the one retry", () => {
     pretendGemini.answers(goodAnswer);
 
     expect((await match()).matchScore).toBe(68);
-    expect(sentRequests[1].input).toContain("The answer has the wrong shape");
+    expect(pretendGemini.sentRequests[1].input).toContain("The answer has the wrong shape");
   });
 
   test.each([
@@ -253,5 +253,5 @@ test("a text that is not a job post is refused without a second request", async 
   await expect(match({ jobDescription: `A poem. ${jobDescription}` })).rejects.toMatchObject({
     problem: "notAJob",
   });
-  expect(sentRequests).toHaveLength(1);
+  expect(pretendGemini.sentRequests).toHaveLength(1);
 });

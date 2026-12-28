@@ -2,11 +2,11 @@ import { afterAll, beforeEach, expect, test } from "@jest/globals";
 import request from "supertest";
 import { app } from "../src/app.js";
 import { checkJob, createUserWithResume, getMatchesLeft, getSavedJobs, job, send } from "./api.js";
-import { pretendGemini, sentRequests } from "./pretendGemini.js";
+import { pretendGemini, resetAis } from "./pretendAi.js";
 import { goodAnswer, jobDescription } from "./samples.js";
 import { createLoggedInUser, deleteTestUsers } from "./testUsers.js";
 
-beforeEach(() => pretendGemini.reset());
+beforeEach(() => resetAis());
 afterAll(deleteTestUsers);
 
 test("a match is saved and counted, and the user can open it", async () => {
@@ -68,5 +68,5 @@ test("wrong input gets a clear message and never reaches the AI", async () => {
     const { status, body } = await checkJob(user, { ...job, ...change });
     expect([status, body]).toEqual([400, { error: message }]);
   }
-  expect(sentRequests).toHaveLength(0);
+  expect(pretendGemini.sentRequests).toHaveLength(0);
 });

@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { AiError } from "./aiErrors.js";
+import { createAi } from "./askAi.js";
 import { calculateScore } from "./calculateScore.js";
 import { createAnswerCheck } from "./checkAnswer.js";
-import { askGemini } from "./gemini.js";
 import { answerSchema, createInput, INSTRUCTIONS } from "./matchPrompt.js";
 import { readResumeLines } from "./readResumeLines.js";
 import { removeContactDetails, removePersonalDetails } from "./removeContactDetails.js";
@@ -10,11 +10,11 @@ import { removeContactDetails, removePersonalDetails } from "./removeContactDeta
 const schema = z.toJSONSchema(answerSchema);
 
 // Asks the AI, and asks once more if the first answer has problems
-async function collectFacts(texts) {
+async function collectFacts(texts, askAi) {
   const checkAnswer = createAnswerCheck(texts);
   const ask = async (lastTry) =>
     checkAnswer(
-      await askGemini({ instructions: INSTRUCTIONS, input: createInput(texts, lastTry), schema }),
+      await askAi({ instructions: INSTRUCTIONS, input: createInput(texts, lastTry), schema }),
     );
 
   const first = await ask();
@@ -33,14 +33,18 @@ async function collectFacts(texts) {
 }
 
 // Compares a resume with a job post. Returns the score, the skills with their proof, and tips.
-export async function matchResume({ resumeText, userName, jobTitle, jobDescription }) {
+export async function matchResume(
+  { resumeText, userName, jobTitle, jobDescription },
+  askAi = createAi(),
+) {
   const originalLines = readResumeLines(resumeText);
-  const facts = await collectFacts({
+  const texts = {
     jobTitle,
     jobLines: removeContactDetails(jobDescription).split(/\r?\n/),
     resumeLines: removePersonalDetails(originalLines, userName),
     originalLines,
-  });
+  };
+  const facts = await collectFacts(texts, askAi);
   if (!facts.isJobPost) throw new AiError("notAJob");
 
   const { matchedSkills, missingSkills, tips } = facts;
