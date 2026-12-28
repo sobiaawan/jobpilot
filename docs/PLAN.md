@@ -105,7 +105,7 @@ saved, and I can open every saved result again.
 - The server counts everything, only from my own jobs, with automated tests
 Done when: the dashboard shows my real numbers, and it looks good with 0, 1 and many jobs.
 
-## Phase 7 — Demo mode + backup AI
+## Phase 7 — Demo mode + backup AI ✅ DONE
 
 **Demo**
 - "Try demo" on the landing page: one click, no sign-up. It opens with a made-up resume and 12
@@ -126,6 +126,7 @@ Done when: the dashboard shows my real numbers, and it looks good with 0, 1 and 
   refuses a text. GROQ_API_KEY is optional, is in server/.env and is only used in
   server/src/lib/groq.js.
 - Its answers pass the same proof checks and score rules. One match is one check, whichever AI answers.
+- Tips keep the resume true: the server refuses a tip that claims a missing skill or changes years
 - The longest wait for both AIs together is 45 seconds
 - The Match page names both AIs, with links to what they do with the text
 - Automated tests with a pretend Gemini and a pretend Groq
@@ -153,7 +154,8 @@ Done when: the live link works.
 ## Before we deploy
 - [ ] Limit login attempts with express-rate-limit, so nobody can keep guessing passwords
 - [ ] Handle Neon's wake-up delay better: the free database sleeps when idle, so the first
-  request can fail. Retry the connection and show a friendly message while it wakes up.
+  request can fail. Retry the connection and show a friendly message while it wakes up. A free
+  server can sleep too, and "Try demo" is often the first click.
 - [ ] Move the login token from localStorage to an httpOnly cookie, which page scripts can't read.
   Include protection against other websites sending requests in the user's name.
 - [ ] Let the server see the real address of each visitor ("trust proxy" in Express), or the limit for
